@@ -1,0 +1,72 @@
+==================== galarmobilecuador
+[api-live] stats: {"followingCount": 107, "followerCount": 78911}
+[api-live] user keys: ['avatarLarger', 'avatarMedium', 'avatarThumb', 'followStatus', 'id', 'nickname', 'roomId', 'secUid', 'secret', 'signature', 'status', 'uniqueId', 'verified']
+[perfil] http 200 len 403488
+[perfil] scopes: ['webapp.app-context', 'webapp.biz-context', 'webapp.i18n-translation', 'seo.abtest', 'webapp.user-detail', 'webapp.a-b']
+[perfil] stats: {"followerCount": 78900, "followingCount": 107, "heart": 415200, "heartCount": 415200, "videoCount": 289, "diggCount": 0, "friendCount": 39} {"followerCount": "78911", "followingCount": "107", "heart": "415200", "heartCount": "415200", "videoCount": "289", "diggCount": "0", "friendCount": "39"}
+[perfil] itemList? False 0
+[perfil] ids de video en HTML: []
+[embed] ERROR HTTP Error 429: Too Many Requests
+[item_list] http 200 len 0 
+==================== paulinapalmagalarmobil
+[api-live] stats: {"followingCount": 107, "followerCount": 22370}
+[api-live] user keys: ['avatarLarger', 'avatarMedium', 'avatarThumb', 'followStatus', 'id', 'nickname', 'roomId', 'secUid', 'secret', 'signature', 'status', 'uniqueId', 'verified']
+[perfil] http 200 len 403136
+[perfil] scopes: ['webapp.app-context', 'webapp.biz-context', 'webapp.i18n-translation', 'seo.abtest', 'webapp.user-detail', 'webapp.a-b']
+[perfil] stats: {"followerCount": 22400, "followingCount": 107, "heart": 156000, "heartCount": 156000, "videoCount": 276, "diggCount": 0, "friendCount": 35} {"followerCount": "22370", "followingCount": "107", "heart": "156044", "heartCount": "156044", "videoCount": "276", "diggCount": "0", "friendCount": "35"}
+[perfil] itemList? False 0
+[perfil] ids de video en HTML: []
+[embed] http 200 len 297732 ids: ['7463598183873137926', '7496973065608351031', '7343460138021358853', '7718098315920919860', '7718097907131501844', '7717036618997042433', '7716985526464613653', '7716766948939386132']
+[embed] keys: ['isFetching', 'isReady', 'route', 'link', 'query', 'page', 'userInfo', 'videoList', 'isError', 'pageName', 'playlistType', 'playlistId']
+[embed] videoList: 13 [{"id": "7463598183873137926", "desc": "EL VEHÍCULO DE TUS SUEÑOS ESPERA POR TI!!!🚗 TE AYUDO A TENER TU VEHÍCULO SIN PLANES!!! SIN SORTEOS!!! ENTREGA INMEDIATA ! 🚗🚗 ÚLTIMOS DÍAS DE FERIA ! 🔥 ENTRADA DESDE $1.990🎊🎊 BENEFICIOS ESPECIALES POR FERIA  ✅ MATRÍCULA GRATIS ✅LÁMINAS DE SEGURIDAD  ✅KIT DE MANTENIMIENTO  ✅SEGURO  ✅RASTREO  PAGA TU ENTRADA CON TU TC PREFERIDA🪪🪪 ASESORA :PAULINA PALMA 📲0994089443 📱https://wa.link/38oege📲 #fypp #cherry #galarmobil #2025 #carros ", "height": 0, "width": 0, "ratio": "", "coverUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-i-photomode-us/72d7b3f06d48458e9081cc1e698250bb~tplv-photomode-image.jpeg?dr=9616&x-expires=1797433200&x-signature=2lnlP8SvHPZ0bsCNmjOPOfmZYKI%3D&t=4d5b0474&ps=13740610&shp=81f88b70&shcp=9b759fb9&idc=useast5&ftpl=1", "originCoverUrl": "https://p16-common-sign.tiktokcdn-us.com/tos-maliva-i-photomode-us/72d7b3f06d48458e9081cc
+[item_list] http 200 len 0 
+[video] 7463598183873137926 http 200 createTime 1737754378 stats {"diggCount": 245, "shareCount": 11, "commentCount": 13, "playCount": 16900, "collectCount": "42"} {"diggCount": "245", "shareCount": "11", "commentCount": "13", "playCount": "16900", "collectCount": "42", "repostCount": "0"}
+[video] 7496973065608351031 http 200 createTime 1745525070 stats {"diggCount": 1843, "shareCount": 413, "commentCount": 93, "playCount": 100200, "collectCount": "349"} {"diggCount": "1843", "shareCount": "413", "commentCount": "93", "playCount": "100200", "collectCount": "349", "repostCount": "0"}
+==================== alejandragalarmobil
+[api-live] stats: null
+[api-live] user keys: []
+[perfil] http 200 len 398343
+[perfil] scopes: ['webapp.app-context', 'webapp.biz-context', 'webapp.i18n-translation', 'seo.abtest', 'webapp.user-detail', 'webapp.a-b']
+[perfil] stats: null null
+[perfil] itemList? False 0
+[perfil] ids de video en HTML: []
+[embed] ERROR HTTP Error 400: Bad Request
+==================== valery.asesora.co
+[api-live] stats: {"followingCount": 15, "followerCount": 1503}
+[api-live] user keys: ['avatarLarger', 'avatarMedium', 'avatarThumb', 'followStatus', 'id', 'nickname', 'roomId', 'secUid', 'secret', 'signature', 'status', 'uniqueId', 'verified']
+[perfil] http 200 len 403317
+[perfil] scopes: ['webapp.app-context', 'webapp.biz-context', 'webapp.i18n-translation', 'seo.abtest', 'webapp.user-detail', 'webapp.a-b']
+[perfil] stats: {"followerCount": 1503, "followingCount": 15, "heart": 4361, "heartCount": 4361, "videoCount": 62, "diggCount": 0, "friendCount": 9} {"followerCount": "1503", "followingCount": "15", "heart": "4361", "heartCount": "4361", "videoCount": "62", "diggCount": "0", "friendCount": "9"}
+[perfil] itemList? False 0
+[perfil] ids de video en HTML: []
+[embed] ERROR HTTP Error 500: Internal Server Error
+[item_list] http 200 len 0 
+==================== galarmobil_jc_group
+[api-live] stats: {"followingCount": 4627, "followerCount": 7672}
+[api-live] user keys: ['avatarLarger', 'avatarMedium', 'avatarThumb', 'followStatus', 'id', 'nickname', 'roomId', 'secUid', 'secret', 'signature', 'status', 'uniqueId', 'verified']
+[perfil] http 200 len 403300
+[perfil] scopes: ['webapp.app-context', 'webapp.biz-context', 'webapp.i18n-translation', 'seo.abtest', 'webapp.user-detail', 'webapp.a-b']
+[perfil] stats: {"followerCount": 7672, "followingCount": 4627, "heart": 14800, "heartCount": 14800, "videoCount": 274, "diggCount": 0, "friendCount": 1930} {"followerCount": "7672", "followingCount": "4627", "heart": "14810", "heartCount": "14810", "videoCount": "274", "diggCount": "0", "friendCount": "1930"}
+[perfil] itemList? False 0
+[perfil] ids de video en HTML: []
+[embed] ERROR HTTP Error 500: Internal Server Error
+[item_list] http 200 len 0 
+==================== crediautosliz
+[api-live] stats: null
+[api-live] user keys: []
+[perfil] http 200 len 400439
+[perfil] scopes: ['webapp.app-context', 'webapp.biz-context', 'webapp.i18n-translation', 'seo.abtest', 'webapp.user-detail', 'webapp.a-b']
+[perfil] stats: null null
+[perfil] itemList? False 0
+[perfil] ids de video en HTML: []
+[embed] ERROR HTTP Error 500: Internal Server Error
+==================== chiquigoya
+[api-live] stats: {"followingCount": 0, "followerCount": 0}
+[api-live] user keys: ['avatarLarger', 'avatarMedium', 'avatarThumb', 'followStatus', 'id', 'nickname', 'roomId', 'secUid', 'secret', 'signature', 'status', 'uniqueId', 'verified']
+[perfil] http 200 len 398546
+[perfil] scopes: ['webapp.app-context', 'webapp.biz-context', 'webapp.i18n-translation', 'seo.abtest', 'webapp.user-detail', 'webapp.a-b']
+[perfil] stats: null null
+[perfil] itemList? False 0
+[perfil] ids de video en HTML: []
+[embed] ERROR HTTP Error 429: Too Many Requests
+[item_list] http 200 len 0 
