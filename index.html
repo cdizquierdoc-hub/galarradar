@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GalarRadar · TikTok de Galarmobil</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="shortcut icon" href="favicon.ico?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#f5f6f8;--card:#ffffff;--ink:#0f172a;--mute:#64748b;--line:#e6e8ec;--accent:#fe2c55;--accent2:#14b8c4;--soft:#fff1f4}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f17;--card:#121826;--ink:#e5e7eb;--mute:#94a3b8;--line:#222b3a;--soft:#2a1620}}
+  :root[data-theme="dark"]{--bg:#0b0f17;--card:#121826;--ink:#e5e7eb;--mute:#94a3b8;--line:#222b3a;--soft:#2a1620}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 16px 48px}
+  header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+  h1{font-size:24px;margin:0;letter-spacing:.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .logo{width:34px;height:34px;border-radius:50%;background:#b40b0b;display:grid;place-items:center;color:#fff;font-size:19px;font-weight:800}
+  .sub{color:var(--mute);font-size:13px;margin-top:4px}
+  .marca{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:2px}
+  @media (max-width:600px){.marca{display:block;width:100%}}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  select,input,button{font:inherit;font-size:14px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+  button{cursor:pointer} button:hover{border-color:var(--accent)}
+  .demo{background:var(--soft);border:1px dashed var(--accent);color:var(--ink);padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+  .kpi .l{color:var(--mute);font-size:12.5px;font-weight:500}
+  .kpi .v{font-size:28px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+  .kpi .s{color:var(--mute);font-size:12px;margin-top:2px}
+  .kpi.hot .v{color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1.7fr 1fr;gap:12px;margin-bottom:14px}
+  @media (max-width:880px){.grid2{grid-template-columns:1fr}}
+  h2{font-size:14.5px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+  h2 small{color:var(--mute);font-weight:500;font-size:12px}
+  .live-list{max-height:290px;overflow:auto}
+  .live-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+  .live-item:last-child{border-bottom:0}
+  .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent);animation:p 1.6s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 rgba(254,44,85,.55)}70%{box-shadow:0 0 0 9px rgba(254,44,85,0)}100%{box-shadow:0 0 0 0 rgba(254,44,85,0)}}
+  .live-item .n{font-weight:600;font-size:14px}.live-item .m{color:var(--mute);font-size:12px}
+  .live-item .t{margin-left:auto;font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+  .empty{color:var(--mute);font-size:13px;padding:10px 0}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  td.num,th.num{text-align:right}
+  tr.zero td{color:var(--mute)}
+  .bar{height:6px;width:110px;background:var(--line);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .pill.live{background:var(--accent);color:#fff}.pill.off{background:var(--line);color:var(--mute)}
+  .heat{display:grid;grid-template-columns:34px repeat(24,minmax(10px,1fr));gap:2px;font-size:10px;color:var(--mute)}
+  .heat .c{height:22px;border-radius:3px;background:var(--line)}
+  .heat .h{text-align:center}
+  .chartbox{position:relative;height:260px}
+  .section{margin-bottom:14px}
+  a.u{color:var(--accent2);text-decoration:none}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  .modal{position:fixed;inset:0;background:rgba(5,8,15,.55);display:none;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto;z-index:20}
+  .modal.open{display:flex}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:760px;width:100%;padding:20px}
+  .panel h3{margin:0 0 4px;font-size:17px}
+  .panel p{color:var(--mute);font-size:13px;margin:4px 0 12px;line-height:1.5}
+  .panel textarea{width:100%;min-height:150px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .hint{font-size:12.5px;color:var(--mute)}
+  .ok{color:#16a34a}.err{color:#dc2626}.warn{color:#d97706}
+  .close{margin-left:auto;background:none;border:0;font-size:22px;line-height:1;color:var(--mute);padding:4px 8px}
+  .vlist{max-height:300px;overflow:auto;margin-top:8px}
+  .empty-cta{text-align:center;padding:30px 10px}
+  .empty-cta p{color:var(--mute);margin:6px 0 14px}
+  tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
+  .ver{color:var(--accent2);font-size:12px;font-weight:600}
+  .dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+  .dk div{background:var(--bg);border-radius:10px;padding:10px 12px}
+  .dk b{display:block;font-size:20px;margin-top:2px}
+  .dk span{color:var(--mute);font-size:12px}
+  .tl{position:relative;height:10px;background:var(--line);border-radius:5px;min-width:140px}
+  .tl i{position:absolute;top:0;height:100%;background:var(--accent);border-radius:5px;min-width:3px}
+  .panel.ancho{max-width:960px}
+  #detalle{z-index:30}
+  :root{--us:#14b8c4;--them:#8b5cf6}
+  .tabs{display:flex;gap:4px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;max-width:100%;overflow-x:auto}
+  .tabs a{padding:7px 14px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--mute);text-decoration:none;white-space:nowrap}
+  .tabs a.on{background:var(--ink);color:var(--card)}
+  .pill.us{background:rgba(20,184,196,.15);color:#0e8a93}.pill.them{background:rgba(139,92,246,.15);color:#7c3aed}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.us{color:#5fe1ea}:root:not([data-theme="light"]) .pill.them{color:#c4b5fd}}
+  .vs{width:100%;border-collapse:collapse}
+  .vs td,.vs th{padding:11px 10px;border-bottom:1px solid var(--line);font-size:14px}
+  .vs th{font-size:12px}
+  .vs td.us{color:var(--us);font-weight:700;text-align:right;font-size:16px}
+  .vs td.them{color:var(--them);font-weight:700;text-align:right;font-size:16px}
+  .vs .gana{font-size:12px;font-weight:600}
+  .split{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);min-width:120px}
+  .split i{display:block;height:100%}
+  .grid2b{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  @media (max-width:880px){.grid2b{grid-template-columns:1fr}}
+  .legend{display:flex;gap:14px;font-size:12.5px;color:var(--mute)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .red{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;vertical-align:1px;margin-left:4px;letter-spacing:.02em}
+  .red.tt{background:#111;color:#fff}.red.ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff}
+  .pill.ofi{background:rgba(234,179,8,.18);color:#a16207}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.ofi{color:#facc15}:root:not([data-theme="light"]) .red.tt{background:#e5e7eb;color:#111}}
+  .aviso-ig{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--mute);margin-bottom:12px}
+  .encuesta-box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px;font-size:13.5px}
+  h2.seccion{font-size:16px;margin:4px 0 10px;display:block}
+  .seg{display:flex;gap:6px;margin-bottom:10px}
+  .seg label{border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13.5px;cursor:pointer}
+  .seg input{margin-right:6px}
+  .seg label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+  /* ---- Layout tipo Power BI: filtros a la izquierda ---- */
+  .wrap{max-width:none;padding:0}
+  .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+  .side{background:var(--card);border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .side-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .side-head b{font-size:15px}
+  .side .flbl{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:0 0 14px}
+  .side select,.side input[type=text],.side input:not([type]){width:100%;margin-top:5px;font-size:13.5px;padding:7px 9px}
+  .checks{margin-top:6px;display:grid;gap:2px;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
+  .checks label{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;padding:3px 4px;border-radius:6px;cursor:pointer}
+  .checks label:hover{background:var(--soft)}
+  .checks .grp{font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:6px 4px 2px}
+  .checks label.grp{display:flex;gap:7px;align-items:center;cursor:pointer;color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:7px 4px 3px}
+  .checks input{margin:0;padding:0;width:auto}
+  button.link{background:none;border:0;color:var(--accent2);font-size:13px;padding:2px 4px;font-weight:600}
+  .sel-box{background:var(--soft);border:1px solid var(--accent);border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:14px}
+  .sel-box b{display:block;margin-bottom:4px;font-size:13px}
+  .side .nota{font-size:11.5px;color:var(--mute);line-height:1.45}
+  main.cont{padding:20px max(16px,env(safe-area-inset-right)) 48px 22px;min-width:0}
+  .btn-filtros{display:none}
+  @media (max-width:900px){
+    .app{display:block}
+    .side{position:fixed;inset:0 auto 0 0;width:min(86vw,300px);z-index:25;transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+    .side.abierto{transform:none}
+    .btn-filtros{display:inline-block}
+    main.cont{padding-left:max(16px,env(safe-area-inset-left))}
+  }
+  /* ---- Visuales con jerarquía ---- */
+  .vh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .vh h2{margin:0}
+  .vctl{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .vctl .nivel{font-size:12px;color:var(--mute);margin-right:6px}
+  .vctl .nivel b{color:var(--ink);font-weight:600}
+  button.ic{width:30px;height:28px;padding:0;border-radius:7px;font-size:15px;line-height:1;display:inline-grid;place-items:center;color:var(--ink)}
+  button.ic.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+  button.ic:disabled{opacity:.35;cursor:default}
+  .vctl select{font-size:12.5px;padding:4px 8px}
+  table.mx th{cursor:pointer;user-select:none}
+  table.mx th:hover{color:var(--ink)}
+  table.mx th .o{font-size:10px;margin-left:3px;color:var(--accent2)}
+  table.mx tbody tr{cursor:pointer}
+  table.mx tbody tr:hover td{background:var(--soft)}
+  table.mx tbody tr.sel td{background:rgba(20,184,196,.14)}
+  table.mx tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent2)}
+  table.mx.drill tbody tr td:nth-child(2){text-decoration:underline dotted}
+  table.mx tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
+  table.mx tfoot tr.seltot td{color:var(--accent2)}
+  .ck{width:16px;height:16px;border:1.5px solid var(--mute);border-radius:4px;display:inline-grid;place-items:center;font-size:11px;color:transparent;vertical-align:-3px}
+  tr.sel .ck{background:var(--accent2);border-color:var(--accent2);color:#fff}
+  .pm{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;flex:none}
+  .insights{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .insights h3{font-size:13px;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .insights h3 small{font-weight:500;color:var(--mute);font-size:11.5px}
+  .ins{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .ins:last-child{border-bottom:0}
+  .ins .obj{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);grid-column:1/-1}
+  .ins .cuando{font-weight:700;font-size:15px;white-space:nowrap}
+  .ins .dato{font-size:12.5px;color:var(--mute);text-align:right}
+  .ins.vacio .cuando{font-weight:500;color:var(--mute);font-size:13px}
+  .filtros-t{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .filtros-t select{font-size:13px;padding:6px 9px;max-width:100%}
+  .vh-hint{font-size:11.5px;color:var(--mute);margin:-4px 0 8px}
+  .vh h2{margin-right:auto;gap:8px;justify-content:flex-start;flex-wrap:wrap}
+  .vh .btn-pdf{order:3}
+  button.btn-pdf{width:30px;height:28px;padding:0;border-radius:7px;font-size:14px;line-height:1;display:inline-grid;place-items:center;color:var(--mute);flex:none}
+  button.btn-pdf:hover{color:var(--ink)}
+  .exportando .no-pdf{visibility:hidden}
+  .fechas{display:flex;gap:6px;align-items:center;margin-top:5px;text-transform:none;letter-spacing:0;font-weight:500}
+  .fechas input{flex:1;min-width:0;font-size:13px;padding:6px 7px}
+  .fechas span{width:44px;font-size:12px;color:var(--mute)}
+  .chartbox .vacio-g{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px}
+  .chartbox{position:relative}
+  .pdf-fin{display:flex;justify-content:center;margin:18px 0 4px}
+  .msel{position:relative;margin-top:5px;text-transform:none;letter-spacing:0;font-weight:500}
+  .msel-btn{width:100%;text-align:left;font-size:13.5px;padding:7px 28px 7px 9px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .msel-btn::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
+  .msel.activo .msel-btn{border-color:var(--accent2);color:var(--accent2);font-weight:600}
+  .msel-panel{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .msel-panel .msel-q{width:100%;font-size:13px;padding:6px 8px;margin:0 0 6px}
+  .msel-acc{display:flex;justify-content:space-between;margin-bottom:4px}
+  .msel-acc button{background:none;border:0;color:var(--accent2);font-size:12px;font-weight:600;padding:2px 4px;cursor:pointer}
+  .msel-list{max-height:260px;overflow:auto;display:grid;gap:1px}
+  .msel-list label{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:500;color:var(--ink);text-transform:none;letter-spacing:0;padding:4px;border-radius:6px;cursor:pointer}
+  .msel-list label[hidden]{display:none}
+  .msel-list label:hover{background:var(--soft)}
+  .msel-list input{margin:0;width:auto}
+  .msel-n{text-transform:none;letter-spacing:0;font-weight:500}
+  .menu-desc{position:absolute;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 34px rgba(0,0,0,.35);display:grid;gap:4px;min-width:230px}
+  .menu-desc button{display:grid;gap:2px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+  .menu-desc button:hover{background:var(--soft)}
+  .menu-desc b{font-size:13.5px}.menu-desc span{font-size:12px;color:var(--mute)}
+  /* Top 5 con portadas */
+  .geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+  @media (max-width:980px){.geo{grid-template-columns:1fr}}
+  .mapa svg{width:100%;height:auto;display:block;border-radius:10px}
+  .mapa:empty{min-height:300px;background:var(--soft);border-radius:10px;opacity:.4}
+  .geo-b{cursor:pointer}
+  .geo .tablewrap{max-height:560px;overflow:auto}
+  .geo .tablewrap thead th{position:sticky;top:0;background:var(--card);z-index:1}
+  .geo .mapa{position:sticky;top:12px}
+  .exportando .geo .tablewrap{max-height:none}
+  .top5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  @media (max-width:1100px){.top5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:640px){.top5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .t5{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+  .t5:hover{border-color:var(--accent2)}
+  .t5-img{position:relative;aspect-ratio:9/16;background:linear-gradient(160deg,#25f4ee33,#fe2c5533);display:grid;place-items:center;color:var(--mute);font-size:12px}
+  .t5-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .t5-n{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.72);color:#fff;font-weight:800;border-radius:8px;padding:2px 8px;font-size:13px}
+  .t5-v{position:absolute;bottom:8px;left:8px;right:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:8px;padding:4px 8px;font-size:12.5px;font-weight:700}
+  .t5-b{padding:9px 10px 10px;font-size:12.5px;line-height:1.4}
+  .t5-b .d{color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px}
+  .t5-b .m{color:var(--mute);font-size:11.5px;margin-top:4px}
+  /* Cuenta vs cuenta */
+  .vsx{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .vsx-sel{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}
+  .vsx-sel b{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .vsx-sel label{font-size:12px;color:var(--mute);display:grid;gap:4px}
+  .vsx-sel select{width:100%;font-size:13px;padding:6px 8px}
+  .vsx-sel.a{box-shadow:inset 3px 0 0 var(--us)} .vsx-sel.b{box-shadow:inset 3px 0 0 var(--them)}
+  table.vs td.gana{font-weight:800}
+  @media (max-width:640px){.vsx{grid-template-columns:1fr}}
+  header > div:first-child{min-width:0;flex:1 1 320px;max-width:100%}
+  .tabs{max-width:100%}
+  .live-item > div{flex:1;min-width:0}
+  .live-item .t{max-width:48%;white-space:normal;text-align:right}
+  @media (max-width:520px){.live-item{flex-wrap:wrap}.live-item .t{margin-left:20px;white-space:normal}}
+</style>
+</head>
+<body>
+<div class="wrap app">
+  <aside class="side" id="side">
+    <div class="side-head"><b>Filtros</b><button type="button" class="link" id="f-limpiar">Limpiar</button></div>
+    <div class="sel-box" id="sel-box" hidden></div>
+    <div class="flbl no-enc">Periodo
+      <div class="fechas"><span>Desde</span><input type="date" id="f-desde" aria-label="Desde"></div>
+      <div class="fechas"><span>Hasta</span><input type="date" id="f-hasta" aria-label="Hasta"></div>
+    </div>
+    <label class="flbl no-enc" id="lbl-tipo">Grupo
+      <select id="tipo">
+        <option value="" selected>Galarmobil + Competencia</option>
+        <option value="propio">Solo Galarmobil</option>
+        <option value="competencia">Solo competencia</option>
+      </select>
+    </label>
+    <label class="flbl no-enc">Red social
+      <select id="red">
+        <option value="">TikTok + Instagram</option>
+        <option value="tiktok">Solo TikTok</option>
+        <option value="instagram">Solo Instagram</option>
+      </select>
+    </label>
+    <label class="flbl no-enc" id="lbl-rol">Tipo de cuenta
+      <select id="rol">
+        <option value="">Vendedores + oficiales</option>
+        <option value="vendedor">Solo vendedores</option>
+        <option value="oficial">Solo cuentas oficiales</option>
+      </select>
+    </label>
+    <div class="flbl no-enc">Cadena / empresa <span id="f-cad-n" style="text-transform:none;letter-spacing:0;font-weight:500"></span>
+      <div class="checks" id="f-cadenas"></div>
+    </div>
+    <div class="flbl no-enc">Ciudad <span class="msel-n" id="ciudad-n"></span>
+      <div class="msel" id="ciudad" data-todos="Todas las ciudades" data-plural="ciudades"><button type="button" class="msel-btn">Todas las ciudades</button>
+        <div class="msel-panel" hidden><input class="msel-q" placeholder="Buscar…" aria-label="Buscar"><div class="msel-acc"><button type="button" data-macc="todas">Elegir todas</button><button type="button" data-macc="ninguna">Quitar todas</button></div><div class="msel-list"></div></div></div>
+    </div>
+    <div class="flbl no-enc">Agencia <span class="msel-n" id="agencia-n"></span>
+      <div class="msel" id="agencia" data-todos="Todas las agencias" data-plural="agencias"><button type="button" class="msel-btn">Todas las agencias</button>
+        <div class="msel-panel" hidden><input class="msel-q" placeholder="Buscar…" aria-label="Buscar"><div class="msel-acc"><button type="button" data-macc="todas">Elegir todas</button><button type="button" data-macc="ninguna">Quitar todas</button></div><div class="msel-list"></div></div></div>
+    </div>
+    <label class="flbl no-enc">Buscar cuenta
+      <input id="buscar" placeholder="Nombre o @usuario">
+    </label>
+    <p class="nota no-enc"><b>Tablas y gráficos:</b> clic en una fila o línea para filtrar toda la página; <b>Ctrl/Shift + clic</b> (o el cuadrito ☐) para elegir varias. <b>↑</b> sube de nivel, <b>↓</b> activa el modo detalle (clic en una fila = ver solo su detalle) y <b>⇊</b> baja de nivel mostrando todo. Clic en el título de una columna para ordenar.</p>
+  </aside>
+
+  <main class="cont">
+  <header>
+    <div>
+      <h1><span class="logo">G</span> GalarRadar <span class="marca">TikTok de Galarmobil y su competencia</span></h1>
+      <div class="sub" id="actualizado">Cargando…</div>
+      <nav class="tabs"><a href="#" id="t-resumen" class="on">Lives</a><a href="#competencia" id="t-comp">Nosotros vs Competencia</a><a href="#contenido" id="t-cont">Contenido vendedores</a><a href="#contenido-oficiales" id="t-conto">Contenido oficiales</a><a href="#encuesta" id="t-enc">Encuesta</a></nav>
+    </div>
+    <div class="filters">
+      <button type="button" class="btn-filtros" id="btn-filtros">☰ Filtros</button>
+      <button id="exportar" class="solo-resumen" title="Descargar los lives filtrados">⬇ CSV</button>
+      <button type="button" class="no-enc" data-pdf-hoja title="Descargar toda la hoja en PDF o Excel">⬇ Descargar</button>
+      <button id="gestionar" class="primary">＋ Cuentas</button>
+    </div>
+  </header>
+
+  <div class="demo" id="modo" hidden>Vista de ejemplo con datos ficticios.</div>
+
+  <section id="p-resumen">
+    <div class="kpis">
+      <div class="card kpi hot"><div class="l">En vivo ahora</div><div class="v" id="k-vivo">–</div><div class="s" id="k-vivo-s"></div></div>
+      <div class="card kpi"><div class="l">Lives en el periodo</div><div class="v" id="k-lives">–</div><div class="s" id="k-lives-s"></div></div>
+      <div class="card kpi"><div class="l">Horas totales en live</div><div class="v" id="k-horas">–</div><div class="s" id="k-horas-s"></div></div>
+      <div class="card kpi"><div class="l">Duración promedio</div><div class="v" id="k-prom">–</div><div class="s">por live</div></div>
+      <div class="card kpi"><div class="l">Vistas totales</div><div class="v" id="k-vis">–</div><div class="s" id="k-vis-s"></div></div>
+      <div class="card kpi"><div class="l">Cuentas que hicieron live</div><div class="v" id="k-act">–</div><div class="s" id="k-act-s"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="vh"><h2>Lives por día</h2><div class="vctl"><select id="gL-met"><option value="horas">Horas en live</option><option value="horasCuenta">Horas por cuenta</option><option value="lives">Número de lives</option><option value="vistas">Vistas</option></select><span data-ctl="gL"></span></div></div>
+        <div class="chartbox" style="height:300px"><canvas id="gL"></canvas></div>
+      </div>
+      <div class="card"><h2>🔴 En vivo ahora <small id="vivo-sub"></small></h2><div class="live-list" id="vivos"></div><div class="insights" id="ins-lives"></div></div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Lives por cadena, agencia y cuenta</h2><div class="vctl" data-ctl="mL"></div></div>
+      <div class="tablewrap" id="mL"></div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Lives por ciudad <small>clic en una ciudad para filtrar la hoja</small></h2><div class="vctl"><select id="geoL-met"></select></div></div>
+      <div class="geo"><div class="mapa" id="geoL-mapa"></div><div class="tablewrap" id="geoL-t"></div></div>
+    </div>
+    <div class="card section">
+      <h2>¿Cuándo hacen live? <small>minutos en vivo por día y hora</small></h2>
+      <div class="tablewrap"><div class="heat" id="heat"></div></div>
+    </div>
+    <div class="card">
+      <h2>Historial de lives <small id="hist-sub">clic en un live para ver el detalle de la cuenta</small></h2>
+      <div class="tablewrap" id="historial"></div>
+    </div>
+    <div class="pdf-fin no-pdf"><button type="button" data-pdf-hoja>⬇ Descargar toda la hoja (PDF o Excel)</button></div>
+    <div class="card" id="sinvendedores" hidden style="margin-top:14px">
+      <div class="empty-cta">
+        <h2 style="justify-content:center">Todavía no hay cuentas cargadas</h2>
+        <p>Agrega los usuarios de TikTok y el monitor empezará a revisarlos en 1–2 minutos.</p>
+        <button class="primary" onclick="abrirPanel()">＋ Agregar cuentas</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="p-comp" hidden>
+    <div class="card section" id="c-vacio" hidden>
+      <div class="empty-cta">
+        <h2 style="justify-content:center">Aún no hay cuentas de competencia</h2>
+        <p>Agrega cuentas de TikTok de la competencia (usuario y empresa) para compararlas con las nuestras.</p>
+        <button class="primary" onclick="abrirPanel('competencia')">＋ Agregar competencia</button>
+      </div>
+    </div>
+    <p class="hint" style="margin:-4px 0 12px">Esta página siempre compara Galarmobil contra la competencia, así que ignora el filtro "Grupo".</p>
+    <h2 class="seccion">Lives</h2>
+    <div class="grid2b">
+      <div class="card">
+        <h2>Lives: comparativo del periodo <span class="legend"><span><i style="background:var(--us)"></i>Nosotros</span><span><i style="background:var(--them)"></i>Competencia</span></span></h2>
+        <div class="tablewrap"><table class="vs">
+          <thead><tr><th>Indicador</th><th class="num">Nosotros</th><th class="num">Competencia</th></tr></thead>
+          <tbody id="c-vs"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="vh"><h2>Lives por día</h2><div class="vctl"><select id="gL2-met"><option value="horasCuenta">Horas por cuenta</option><option value="horas">Horas en live</option><option value="lives">Número de lives</option><option value="vistas">Vistas</option></select><span data-ctl="gL2"></span></div></div>
+        <div class="chartbox" style="height:340px"><canvas id="gL2"></canvas></div>
+      </div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Lives: Galarmobil vs competencia por cadena</h2><div class="vctl" data-ctl="mL2"></div></div>
+      <div class="tablewrap" id="mL2"></div>
+    </div>
+    <div class="grid2b">
+      <div class="card"><h2>¿Cuándo hacemos live? <small>Galarmobil</small></h2><div class="tablewrap"><div class="heat" id="c-heat-us"></div></div></div>
+      <div class="card"><h2>¿Cuándo hace live la competencia? <small>competencia</small></h2><div class="tablewrap"><div class="heat" id="c-heat-them"></div></div></div>
+    </div>
+
+    <h2 class="seccion" style="margin-top:22px">Contenido (posts y seguidores)</h2>
+    <div class="grid2b">
+      <div class="card">
+        <h2>Contenido: comparativo del periodo <span class="legend"><span><i style="background:var(--us)"></i>Nosotros</span><span><i style="background:var(--them)"></i>Competencia</span></span></h2>
+        <div class="tablewrap"><table class="vs">
+          <thead><tr><th>Indicador</th><th class="num">Nosotros</th><th class="num">Competencia</th></tr></thead>
+          <tbody id="c-cont-vs"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="vh"><h2>Contenido en el tiempo</h2><div class="vctl"><select id="gC2-met"></select><select id="gC2-gran"><option value="dia">por día</option><option value="semana">por semana</option><option value="mes">por mes</option></select><span data-ctl="gC2"></span></div></div>
+        <div class="chartbox" style="height:340px"><canvas id="gC2"></canvas></div>
+      </div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Contenido: Galarmobil vs competencia por cadena</h2><div class="vctl" data-ctl="mC2"></div></div>
+      <div class="tablewrap" id="mC2"></div>
+    </div>
+    <div class="pdf-fin no-pdf"><button type="button" data-pdf-hoja>⬇ Descargar toda la hoja (PDF o Excel)</button></div>
+  </section>
+
+  <section id="p-enc" hidden>
+    <div class="encuesta-box" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+      <div><b>📋 Encuesta para vendedores</b> <span class="hint">· se actualiza sola 1–2 min después de cada respuesta</span><br>
+        <span style="font:13px ui-monospace,monospace" id="e-link"></span></div>
+      <div class="row" style="margin:0">
+        <button type="button" id="e-copiar">Copiar link</button>
+        <a class="u" id="e-abrir" target="_blank" rel="noopener">Abrir encuesta ↗</a>
+        <a class="u" id="e-excel" href="https://github.com/cdizquierdoc-hub/galarradar/raw/data/data/encuesta/Encuesta_TikTok_Galarmobil.xlsx">⬇ Descargar Excel</a>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="card kpi"><div class="l">Respuestas</div><div class="v" id="e-resp">–</div><div class="s" id="e-resp-s"></div></div>
+      <div class="card kpi"><div class="l">Vendedores únicos</div><div class="v" id="e-vend">–</div><div class="s">cada cuenta cuenta una vez</div></div>
+      <div class="card kpi"><div class="l">Cuentas de competencia</div><div class="v" id="e-comp">–</div><div class="s">sin repetir</div></div>
+      <div class="card kpi"><div class="l">Agencias que respondieron</div><div class="v" id="e-ag">–</div><div class="s" id="e-ag-s"></div></div>
+      <div class="card kpi"><div class="l">Agregadas a GalarRadar</div><div class="v" id="e-sapo">–</div><div class="s">verificadas y sin duplicar</div></div>
+    </div>
+    <div class="row" style="margin:0 0 12px"><input id="e-buscar" placeholder="Buscar nombre, usuario o agencia…" style="flex:1;min-width:220px"><span class="hint" id="e-act"></span></div>
+
+    <div class="card section">
+      <h2>Cuentas Galarmobil <small id="e-cresa-sub"></small></h2>
+      <div class="filtros-t">
+        <select id="ef-estado"><option value="">Todos los estados</option><option value="revisar">✗ Por revisar (no existe, sin videos o privada)</option><option value="pend">✗ No existe</option><option value="dud">⚠ Existe pero sin videos</option><option value="oculta">🔒 Privada o restringida</option><option value="corr">✓ Corregidas</option><option value="ok">✓ Existe</option><option value="sin">No tiene TikTok</option></select>
+        <select id="ef-cadena"><option value="">Todas las cadenas</option></select>
+        <select id="ef-agencia"><option value="">Todas las agencias</option></select>
+        <select id="ef-sapo"><option value="">En GalarRadar: todas</option><option value="ya">Ya estaba en GalarRadar</option><option value="agr">Agregada por la encuesta</option><option value="no">No está en GalarRadar</option></select>
+        <select id="ef-lives"><option value="">¿Hace lives?: todas</option><option>Sí, seguido</option><option>A veces</option><option>No</option></select>
+      </div>
+      <div class="tablewrap" id="e-cresa"></div>
+    </div>
+    <div class="card section">
+      <h2>Competencia reportada <small id="e-comp-sub"></small></h2>
+      <div class="filtros-t">
+        <select id="ec-empresa"><option value="">Todas las empresas</option></select>
+        <select id="ec-estado"><option value="">Todos los estados</option><option value="ok">✓ Existe</option><option value="no">✗ No existe</option><option value="desc">Descartada (no es del negocio)</option></select>
+        <select id="ec-cont"><option value="">Qué publica: todo</option><option>Lives</option><option>Videos</option><option>Ambos</option></select>
+        <select id="ec-sapo"><option value="">En GalarRadar: todas</option><option value="ya">Ya estaba en GalarRadar</option><option value="agr">Agregada por la encuesta</option><option value="no">No está en GalarRadar</option></select>
+      </div>
+      <div class="tablewrap" id="e-competencia"></div>
+    </div>
+    <div class="card">
+      <h2>Avance por agencia <label class="hint" style="font-weight:500"><input type="checkbox" id="e-faltan"> solo las que faltan</label></h2>
+      <div class="dk" id="e-cadenas"></div>
+      <div class="filtros-t"><select id="ea-cadena"><option value="">Todas las cadenas</option></select></div>
+      <div class="tablewrap" id="e-avance"></div>
+      <p class="hint" style="margin-top:10px"><b>Eliminar</b> abre GitHub con todo listo: pulsa <b>Commit changes</b> y en 1–2 minutos la cuenta desaparece de esta vista, del Excel y del monitoreo.</p>
+    </div>
+  </section>
+
+
+  <section id="p-cont" hidden>
+    <div class="aviso-ig" id="s-aviso-ig" hidden><b>Instagram:</b> de las cuentas oficiales propias (conectadas a Meta) se ven todas las métricas. De vendedores y competencia, Instagram solo comparte seguidores, publicaciones, likes y comentarios, y únicamente si son cuentas de empresa o creador; views, guardados y compartidos aparecen como "—". El engagement se calcula solo con publicaciones que tienen views.</div>
+    <div class="card section" id="s-vacio" hidden>
+      <div class="empty-cta">
+        <h2 style="justify-content:center">Todavía no hay métricas de contenido</h2>
+        <p>Se recolectan cada hora para todas las cuentas cargadas. Vuelve en un rato.</p>
+      </div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Cadenas: Galarmobil + competencia <small>clic en una barra para filtrar la hoja</small></h2><div class="vctl"><select id="bT-met" class="bmet"></select></div></div>
+      <div class="chartbox" id="bT-box" style="height:320px"><canvas id="bT"></canvas></div>
+    </div>
+    <div class="grid2b">
+      <div class="card">
+        <div class="vh"><h2>Solo Galarmobil</h2><div class="vctl"><select id="bP-met" class="bmet"></select></div></div>
+        <div class="chartbox" id="bP-box" style="height:260px"><canvas id="bP"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="vh"><h2>Solo competencia</h2><div class="vctl"><select id="bC-met" class="bmet"></select></div></div>
+        <div class="chartbox" id="bC-box" style="height:260px"><canvas id="bC"></canvas></div>
+      </div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Contenido por ciudad <small>clic en una ciudad para filtrar la hoja</small></h2><div class="vctl"><select id="geoC-met"></select></div></div>
+      <div class="geo"><div class="mapa" id="geoC-mapa"></div><div class="tablewrap" id="geoC-t"></div></div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Top 5 contenidos <small id="t5-sub"></small></h2><div class="vctl"><select id="t5-met">
+        <option value="er" selected>Mayor engagement</option><option value="vistas">Más views</option><option value="likes">Más likes</option><option value="comentarios">Más comentarios</option>
+        <option value="compartidos">Más compartidos</option><option value="guardados">Más guardados</option></select></div></div>
+      <div class="top5" id="t5"></div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Cuenta vs cuenta <small>todas las métricas del periodo</small></h2></div>
+      <div class="vsx">
+        <div class="vsx-sel a"><b style="color:var(--us)">Cuenta A</b><label>Cadena<select id="cA-cad"></select></label><label>Cuenta<select id="cA-cta"></select></label></div>
+        <div class="vsx-sel b"><b style="color:var(--them)">Cuenta B</b><label>Cadena<select id="cB-cad"></select></label><label>Cuenta<select id="cB-cta"></select></label></div>
+      </div>
+      <div class="tablewrap"><table class="vs">
+        <thead><tr><th>Métrica</th><th class="num" id="cA-h">A</th><th class="num" id="cB-h">B</th></tr></thead>
+        <tbody id="cAB"></tbody>
+      </table></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="vh"><h2>Contenido en el tiempo</h2><div class="vctl"><select id="gC-met"></select><select id="gC-gran"><option value="dia">por día</option><option value="semana" selected>por semana</option><option value="mes">por mes</option></select><span data-ctl="gC"></span></div></div>
+        <div class="chartbox" style="height:320px"><canvas id="gC"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>¿Cuándo publican? <small>publicaciones por día y hora</small></h2>
+        <div class="tablewrap"><div class="heat" id="s-heat" style="grid-template-columns:34px repeat(24,minmax(8px,1fr))"></div></div>
+        <div class="insights" id="ins-posts"></div>
+      </div>
+    </div>
+    <div class="card section">
+      <div class="vh"><h2>Contenido por cadena, agencia y cuenta</h2><div class="vctl" data-ctl="mC"></div></div>
+      <div class="tablewrap" id="mC"></div>
+    </div>
+    <div class="card">
+      <h2>Publicaciones del periodo <small id="s-top-sub"></small></h2>
+      <div class="tablewrap" id="s-posts-t"></div>
+      <p class="hint" style="margin-top:10px">Se actualiza cada hora. TikTok permite leer gratis las ~13 publicaciones más recientes de cada cuenta, así que el historial anterior al inicio del monitoreo es parcial; desde ahora cada publicación nueva queda registrada. Las métricas de cada post se siguen actualizando durante 45 días.</p>
+    </div>
+    <div class="pdf-fin no-pdf"><button type="button" data-pdf-hoja>⬇ Descargar toda la hoja (PDF o Excel)</button></div>
+  </section>
+  </main>
+</div>
+
+<div class="modal" id="detalle" onclick="if(event.target===this)cerrarDetalle()">
+  <div class="panel ancho">
+    <div class="row" style="margin-top:0"><h3 id="d-titulo"></h3><button class="close" onclick="cerrarDetalle()" aria-label="Cerrar">×</button></div>
+    <p id="d-sub"></p>
+    <div class="dk" id="d-kpis"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fecha</th><th>Comenzó</th><th>Terminó</th><th class="num">Duración</th><th class="num">Vistas</th><th class="num">Pico</th><th class="num">Promedio viendo</th><th>Horario</th><th>Título del live</th></tr></thead>
+      <tbody id="d-tabla"></tbody>
+    </table></div>
+    <p class="hint" style="margin-top:10px">Horas en hora de Ecuador. Las duraciones tienen un margen de ±2 min porque el monitor revisa cada 2 minutos. <b>Vistas</b> = personas que entraron al live; <b>Pico</b> = máximo de espectadores al mismo tiempo; <b>Promedio viendo</b> = espectadores promedio durante el live.</p>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)cerrarPanel()">
+  <div class="panel">
+    <div class="encuesta-box">
+      <b>📋 Encuesta para vendedores</b> — compártela por WhatsApp para que cada vendedor registre su TikTok, su agencia y cuentas de la competencia.
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="enc-link" readonly style="flex:1;min-width:180px;font:13px ui-monospace,monospace;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
+        <button type="button" id="enc-copiar">Copiar link</button>
+        <a class="u" id="enc-abrir" target="_blank" rel="noopener">Abrir ↗</a>
+        <a class="u" id="enc-excel" href="https://github.com/cdizquierdoc-hub/galarradar/raw/data/data/encuesta/Encuesta_TikTok_Galarmobil.xlsx">⬇ Excel de respuestas</a>
+      </div>
+      <div class="hint" id="enc-resumen" style="margin-top:6px"></div>
+    </div>
+    <div class="row" style="margin-top:0"><h3>Agregar cuentas</h3><button class="close" onclick="cerrarPanel()" aria-label="Cerrar">×</button></div>
+    <div class="seg">
+      <label><input type="radio" name="ptipo" value="propio" checked>Galarmobil</label>
+      <label><input type="radio" name="ptipo" value="competencia">Competencia</label>
+    </div>
+    <div class="seg">
+      <label><input type="radio" name="pred" value="tiktok" checked><span class="red tt" style="margin:0 4px 0 0">TT</span>TikTok</label>
+      <label><input type="radio" name="pred" value="instagram"><span class="red ig" style="margin:0 4px 0 0">IG</span>Instagram</label>
+    </div>
+    <div class="seg">
+      <label><input type="radio" name="prol" value="" checked>Detectar solo</label>
+      <label><input type="radio" name="prol" value="vendedor">Vendedores</label>
+      <label><input type="radio" name="prol" value="oficial">Cuentas oficiales</label>
+    </div>
+    <p id="p-ayuda"></p>
+    <textarea id="nuevos" placeholder="&quot;@pepito&quot; &quot;GALARMOBIL LA AURORA&quot;&#10;@andrea.ventas, GALARMOBIL AMERICAS, Andrea Mora&#10;https://www.tiktok.com/@dani.tecno, ORVE HOGAR QUITO NORTE"></textarea>
+    <div class="row">
+      <span class="hint" id="nuevos-info">0 vendedores listos</span>
+      <span style="flex:1"></span>
+      <button class="primary" id="guardar">Guardar en GitHub</button>
+    </div>
+    <p class="hint" style="margin-top:10px">Al guardar se abre GitHub con la lista ya escrita: solo pulsa <b>Commit changes</b>. El monitor los toma en la siguiente revisión y aparecen aquí en unos minutos.</p>
+
+    <h3 style="margin-top:18px">Cuentas monitoreadas <small class="hint" id="vcount"></small></h3>
+    <p>Para editar, desactivar (pon <b>NO</b> en la 4.ª columna) o eliminar, abre el archivo donde está cada uno.</p>
+    <div class="vlist tablewrap"><table>
+      <thead><tr><th>Cuenta</th><th></th><th>Agencia / empresa</th><th>Revisión</th><th></th></tr></thead>
+      <tbody id="vtabla"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<script>
+const DIAS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const $ = s => document.querySelector(s);
+let RAW = null, chart = null, ULTIMOS = [];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDur = m => { m = Math.round(m || 0); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + r + ' min' : ''); };
+const fmtF = ms => ms ? new Date(ms).toLocaleString('es-EC', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '—';
+const rolCont = () => location.hash === '#contenido-oficiales' ? 'oficial' : 'vendedor';
+const pasaGlobal = v => { const red = $('#red').value, rol = paginaActual() === 'cont' ? rolCont() : $('#rol').value; return (!red || v.plataforma === red) && (!rol || v.rol === rol); };
+const hdl = v => '@' + (v.handle || String(v.usuario).replace(/^ig:/, ''));
+const urlPerfil = v => v.plataforma === 'instagram' ? 'https://www.instagram.com/' + encodeURIComponent(v.handle) + '/' : 'https://www.tiktok.com/@' + encodeURIComponent(v.handle || v.usuario);
+const urlLive = v => v.plataforma === 'instagram' ? urlPerfil(v) : urlPerfil(v) + '/live';
+const urlPost = (p, v) => p.permalink || (v.plataforma === 'instagram' ? urlPerfil(v) : 'https://www.tiktok.com/@' + encodeURIComponent(v.handle || v.usuario) + '/video/' + p.id);
+const redBadge = v => v.plataforma === 'instagram' ? '<span class="red ig" title="Instagram">IG</span>' : '<span class="red tt" title="TikTok">TT</span>';
+const pillRol = v => v.rol === 'oficial' ? ' <span class="pill ofi">oficial</span>' : '';
+const cuentaHtml = (v, link = true) => `<b>${esc(v.nombre)}</b>${v.nombre === hdl(v) ? '' : ` <span class="hint">${esc(hdl(v))}</span>`}${redBadge(v)}${pillRol(v)}${link ? ` <a class="u" href="${urlPerfil(v)}" target="_blank" rel="noopener">↗</a>` : ''}`;
+const pillTipo = t => t === 'competencia' ? '<span class="pill them">competencia</span>' : '<span class="pill us">nosotros</span>';
+const fmtN = n => n == null ? '—' : Math.round(n).toLocaleString('es-EC');
+const fmtH = m => (m / 60).toLocaleString('es-EC', {maximumFractionDigits: 1});
+const diaKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+const REPO = 'cdizquierdoc-hub/galarradar';
+const DATA_URL = 'https://raw.githubusercontent.com/' + REPO + '/data/data/data.json';
+const GH = 'https://github.com/' + REPO;
+const VACIO = {generado: 0, intervalo: 2, vendedores: [], lives: [], estado: []};
+const SOCIAL_URL = 'https://raw.githubusercontent.com/' + REPO + '/data/data/social.json';
+let SOC = {cuentas: {}, posts: {}};
+let ENC = null;
+
+let SHA = null, apiPausaHasta = 0;
+async function ultimoSha() {
+  if (Date.now() < apiPausaHasta) return null;
+  try {
+    const r = await fetch('https://api.github.com/repos/' + REPO + '/commits/data', {headers: {Accept: 'application/vnd.github.sha'}, cache: 'no-store'});
+    if (!r.ok) { apiPausaHasta = Date.now() + 10 * 60 * 1000; return null; }   // límite de la API: se usa la copia en caché un rato
+    return (await r.text()).trim();
+  } catch (e) { return null; }
+}
+const urlDatos = (sha, archivo) => 'https://raw.githubusercontent.com/' + REPO + '/' + (sha || 'data') + '/data/' + archivo + (sha ? '' : '?t=' + Date.now());
+
+function mapaCalor(lives, rgb) {
+  const H = Array.from({length: 7}, () => Array(24).fill(0));
+  lives.forEach(l => {
+    const fin = l.inicio + l.d * 60000;
+    for (let t = l.inicio; t < fin; t += 5 * 60000) { const d = new Date(t); H[(d.getDay() + 6) % 7][d.getHours()] += 5; }
+  });
+  const maxH = Math.max(1, ...H.flat());
+  let html = '<div></div>' + Array.from({length: 24}, (_, h) => `<div class="h">${h % 3 === 0 ? h : ''}</div>`).join('');
+  H.forEach((fila, di) => {
+    html += `<div>${DIAS[di]}</div>` + fila.map((m, h) => {
+      const a = m / maxH;
+      return `<div class="c" title="${DIAS[di]} ${h}:00 · ${Math.round(m)} min" style="${m ? `background:rgba(${rgb},${(0.12 + a * 0.88).toFixed(2)})` : ''}"></div>`;
+    }).join('');
+  });
+  return html;
+}
+
+
+/* ---------- Página: Encuesta (en vivo) ---------- */
+const ENC_LINK = 'https://cdizquierdoc-hub.github.io/galarradar/encuesta/';
+$('#e-link').textContent = ENC_LINK; $('#e-abrir').href = ENC_LINK;
+$('#e-copiar').addEventListener('click', () => { navigator.clipboard?.writeText(ENC_LINK).then(() => $('#e-copiar').textContent = '¡Copiado!', () => {}); });
+const ocultaPill = f => f.oculta === 'privada' ? '<span class="warn" title="La cuenta existe pero es privada: pídele que la ponga pública">🔒 privada</span>' : '<span class="warn" title="La cuenta existe pero limitó quién puede ver su perfil sin iniciar sesión: pídele que lo abra">🔒 restringida</span>';
+const existePill = x => x === true ? '<span class="ok">✓ sí</span>' : x === false ? '<span class="err" title="No existe en TikTok: revisa cómo lo escribió">✗ no existe</span>' : '<span class="hint">verificando</span>';
+function linkEliminar(nombreArchivo, contenido, texto) {
+  const url = GH + '/new/main/encuesta/excluir?filename=' + encodeURIComponent(nombreArchivo) + '&value=' + encodeURIComponent(contenido + '\n# eliminado desde GalarRadar el ' + new Date().toLocaleString('es-EC') + '\n');
+  return `<a class="u eliminar" href="${url}" target="_blank" rel="noopener" style="color:var(--accent)">${texto}</a>`;
+}
+function renderEncuesta() {
+  if (SHA) $('#e-excel').href = urlDatos(SHA, 'encuesta/Encuesta_TikTok_Galarmobil.xlsx');
+  const d = ENC || {resumen: {}, cresa: [], competencia: [], avance: []}, r = d.resumen || {};
+  const q = norm($('#e-buscar').value.trim());
+  const pasa = (...campos) => !q || campos.some(c => norm(c || '').includes(q));
+  $('#e-resp').textContent = fmtN(r.respuestas || 0);
+  $('#e-resp-s').textContent = r.respuestas ? 'incluye repeticiones' : 'aún no hay respuestas';
+  $('#e-vend').textContent = fmtN(r.vendedores || 0);
+  $('#e-comp').textContent = fmtN(r.competencia || 0);
+  $('#e-ag').textContent = (r.agencias_con_respuesta || 0) + ' / ' + (r.agencias_total || 3);
+  $('#e-ag-s').textContent = '+ ' + (r.multinivel || 0) + ' independientes';
+  $('#e-sapo').textContent = fmtN(r.agregadas_a_sapo || 0);
+  $('#e-act').textContent = r.actualizado ? 'Actualizado ' + fmtF(r.actualizado) : '';
+  $('#actualizado').textContent = 'Encuesta en vivo · se refresca sola cada minuto';
+  const llenar = (sel, vals, todos) => { const el = $(sel), act = el.value; el.innerHTML = `<option value="">${todos}</option>` + [...new Set(vals.filter(Boolean))].sort().map(v => `<option${v === act ? ' selected' : ''}>${esc(v)}</option>`).join(''); };
+  const estadoCresa = f => !f.tiktok ? 'sin' : f.corregido?.existe ? 'corr' : f.dudosa ? 'dud' : f.existe && f.oculta ? 'oculta' : f.existe ? 'ok' : f.existe === false ? 'pend' : 'ver';
+  const enSapo = f => f.ya_en_sapo ? 'ya' : f.corregido?.existe ? 'corr' : (f.existe && !f.dudosa && !f.descartada) ? 'agr' : 'no';
+  llenar('#ef-cadena', d.cresa.map(f => f.cadena), 'Todas las cadenas');
+  llenar('#ef-agencia', d.cresa.filter(f => !$('#ef-cadena').value || f.cadena === $('#ef-cadena').value).map(f => f.agencia), 'Todas las agencias');
+  const fe = $('#ef-estado').value, fc = $('#ef-cadena').value, fa = $('#ef-agencia').value, fs = $('#ef-sapo').value, fl = $('#ef-lives').value;
+  const cr = d.cresa.filter(f => pasa(f.nombre, f.tiktok, f.agencia, f.cadena, f.instagram, f.corregido?.tiktok) &&
+    (!fe || estadoCresa(f) === fe || (fe === 'revisar' && ['pend', 'dud', 'oculta'].includes(estadoCresa(f)))) && (!fc || f.cadena === fc) && (!fa || f.agencia === fa) && (!fs || enSapo(f) === fs) && (!fl || f.lives === fl));
+  const nPend = d.cresa.filter(f => ['pend', 'dud', 'oculta'].includes(estadoCresa(f))).length;
+  $('#e-cresa-sub').textContent = cr.length + ' de ' + d.cresa.length + ' cuentas · ' + nPend + ' por revisar';
+  const ttLink = u => `<a class="u" href="https://www.tiktok.com/@${encodeURIComponent(u)}" target="_blank" rel="noopener">@${esc(u)}</a>`;
+  const estadoHtml = f => { const e = estadoCresa(f);
+    if (e === 'sin') return '<span class="hint">no tiene</span>';
+    if (e === 'ok') return '<span class="ok">✓ sí</span>';
+    if (e === 'oculta') return ocultaPill(f);
+    if (e === 'dud') return `<span class="err" title="La cuenta existe pero no tiene videos (${fmtN(f.seguidores)} seguidores). Puede que haya escrito su nombre visible y no su usuario.">⚠ existe pero sin videos, ¿es su cuenta?</span>`;
+    if (e === 'corr') return `<span class="ok">✓ corregida → </span>${ttLink(f.corregido.tiktok)}`;
+    if (f.corregido) return `<span class="err" title="Se agregó a mano @${esc(f.corregido.tiktok)}, pero ese usuario tampoco existe en TikTok">✗ corregida, pero ${ttLink(f.corregido.tiktok)} tampoco existe</span>`;
+    return e === 'pend' ? '<span class="err" title="No existe en TikTok: revisa cómo lo escribió">✗ no existe</span>' : '<span class="hint">verificando</span>'; };
+  const ordEstado = {pend: 0, dud: 1, oculta: 1.5, ver: 2, corr: 3, ok: 4, sin: 5};
+  tabla($('#e-cresa'), 'e-cresa', [
+    {k: 'fecha', t: 'Última respuesta', h: f => `<span style="white-space:nowrap">${esc(f.fecha.slice(5).replace('-', '/'))}</span>`},
+    {k: 'nombre', t: 'Nombre', h: f => `<b>${esc(f.nombre)}</b>`},
+    {k: 'cadena', t: 'Cadena', h: f => puntoMarca(f.cadena) + esc(f.cadena)},
+    {k: 'agencia', t: 'Agencia'},
+    {k: 'tiktok', t: 'Usuario TikTok', h: f => f.tiktok ? ttLink(f.tiktok) : '<span class="hint">no tiene</span>'},
+    {k: 'estado', t: '¿Existe?', v: f => ordEstado[estadoCresa(f)], h: estadoHtml},
+    {k: 'seguidores', t: 'Seguidores', num: 1, h: f => fmtN(f.seguidores)},
+    {k: 'lives', t: '¿Hace lives?'},
+    {k: 'instagram', t: 'Instagram', h: f => f.instagram ? `<a class="u" href="https://www.instagram.com/${encodeURIComponent(f.instagram)}/" target="_blank" rel="noopener">@${esc(f.instagram)}</a>` : ''},
+    {k: 'sapo', t: 'En GalarRadar', v: f => enSapo(f), h: f => ({ya: '<span class="hint">ya estaba</span>', corr: '<span class="hint">la corregida</span>', agr: '<span class="ok">agregada</span>', no: '—'})[enSapo(f)]},
+    {k: 'veces', t: 'Respondió', num: 1, h: f => f.veces > 1 ? f.veces + ' veces' : '1'},
+    {k: 'del', t: '', v: () => 0, h: f => f.tiktok ? linkEliminar(f.tiktok + '.txt', '@' + f.tiktok, 'Eliminar') : linkEliminar('resp-' + f.ids[0] + '.txt', f.ids.map(i => 'id:' + i).join('\n'), 'Eliminar')},
+  ], cr, {orden: {k: 'fecha', dir: -1}, vacio: d.cresa.length ? 'Ninguna cuenta con estos filtros.' : 'Aún no hay respuestas. Comparte el link de la encuesta.'});
+
+  llenar('#ec-empresa', d.competencia.map(f => f.empresa), 'Todas las empresas');
+  const ce = $('#ec-empresa').value, cs = $('#ec-estado').value, cc = $('#ec-cont').value, cp = $('#ec-sapo').value;
+  const co = d.competencia.filter(f => pasa(f.tiktok, f.empresa, ...(f.por || []), ...(f.agencias || [])) && (!ce || f.empresa === ce) &&
+    (!cs || (cs === 'desc' ? !!f.descartada : cs === 'ok' ? f.existe && !f.descartada : f.existe === false)) && (!cc || f.contenido === cc) && (!cp || enSapo(f) === cp));
+  $('#e-comp-sub').textContent = co.length + ' de ' + d.competencia.length + ' cuentas';
+  tabla($('#e-competencia'), 'e-comp', [
+    {k: 'tiktok', t: 'Usuario TikTok', h: f => ttLink(f.tiktok)},
+    {k: 'empresa', t: 'Empresa', h: f => puntoMarca(f.empresa) + esc(f.empresa)},
+    {k: 'contenido', t: 'Qué publica'},
+    {k: 'existe', t: '¿Existe?', v: f => f.existe === false ? 0 : f.existe ? 2 : 1, h: f => f.descartada ? `<span class="hint" title="${esc(f.descartada)}">descartada · ${esc(f.descartada)}</span>` : f.existe && f.oculta ? ocultaPill(f) : existePill(f.existe)},
+    {k: 'seguidores', t: 'Seguidores', num: 1, h: f => fmtN(f.seguidores)},
+    {k: 'veces', t: 'Vendedores que la reportaron', num: 1},
+    {k: 'por', t: 'Reportada por', v: f => (f.por || []).join(', '), h: f => `<span style="display:inline-block;max-width:240px;white-space:normal">${esc((f.por || []).join(', '))}</span>`},
+    {k: 'agencias', t: 'Agencias', v: f => (f.agencias || []).join(', '), h: f => `<span style="display:inline-block;max-width:260px;white-space:normal">${esc((f.agencias || []).join(', '))}</span>`},
+    {k: 'sapo', t: 'En GalarRadar', v: f => enSapo(f), h: f => ({ya: '<span class="hint">ya estaba</span>', agr: '<span class="ok">agregada</span>', no: '—'})[enSapo(f)]},
+    {k: 'del', t: '', v: () => 0, h: f => linkEliminar(f.tiktok + '.txt', '@' + f.tiktok, 'Eliminar')},
+  ], co, {orden: {k: 'veces', dir: -1}, vacio: d.competencia.length ? 'Ninguna cuenta con estos filtros.' : 'Nadie ha reportado cuentas de la competencia todavía.'});
+
+  const cads = {};
+  d.avance.forEach(a => { const c = cads[a.cadena] ||= {t: 0, r: 0}; c.t++; if (a.n) c.r++; });
+  $('#e-cadenas').innerHTML = Object.entries(cads).map(([c, x]) => `<div><span>${puntoMarca(c)}${esc(c)}</span><b>${c === 'Independientes' ? (d.avance.find(a => a.cadena === 'Independientes')?.n || 0) + ' vend.' : x.r + ' / ' + x.t}</b></div>`).join('');
+  llenar('#ea-cadena', d.avance.map(a => a.cadena), 'Todas las cadenas');
+  const ac = $('#ea-cadena').value;
+  const av = d.avance.filter(a => (!$('#e-faltan').checked || !a.n) && (!ac || a.cadena === ac) && pasa(a.agencia, a.cadena));
+  tabla($('#e-avance'), 'e-avance', [
+    {k: 'cadena', t: 'Cadena', h: a => puntoMarca(a.cadena) + esc(a.cadena)},
+    {k: 'agencia', t: 'Agencia'},
+    {k: 'n', t: 'Vendedores que respondieron', num: 1},
+    {k: 'est', t: 'Estado', v: a => a.n ? 1 : 0, h: a => a.n ? '<span class="ok">✓ respondió</span>' : '<span class="err">sin respuestas</span>'},
+  ], av, {orden: {k: 'n', dir: 1}, fila: a => a.n ? '' : 'class="zero"', vacio: 'Ninguna agencia con estos filtros.'});
+}
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+$('#e-buscar').addEventListener('input', renderEncuesta);
+$('#e-faltan').addEventListener('change', renderEncuesta);
+['ef-estado', 'ef-cadena', 'ef-agencia', 'ef-sapo', 'ef-lives', 'ec-empresa', 'ec-estado', 'ec-cont', 'ec-sapo', 'ea-cadena'].forEach(id => $('#' + id).addEventListener('change', () => { if (id === 'ef-cadena') $('#ef-agencia').value = ''; renderEncuesta(); }));
+
+const pct = x => x == null || !isFinite(x) ? '—' : (x * 100).toLocaleString('es-EC', {maximumFractionDigits: 1}) + '%';
+const interacciones = p => (p.likes || 0) + (p.comentarios || 0) + (p.compartidos || 0) + (p.guardados || 0);
+const f1 = x => x == null || !isFinite(x) ? '—' : x.toLocaleString('es-EC', {maximumFractionDigits: 1});
+
+/* ======================================================================
+   Carga de datos
+   ====================================================================== */
+async function cargar() {
+  if (new URLSearchParams(location.search).has('demo')) {
+    RAW = demo(); SOC = demoSocial(RAW.vendedores); ENC = demoEnc(); $('#modo').hidden = false; prepararFiltros(); pagina(); return;
+  }
+  try {
+    const sha = await ultimoSha();
+    if (sha && sha === SHA && RAW) return;            // no hay datos nuevos
+    const r = await fetch(urlDatos(sha, 'data.json'), {cache: 'no-store'});
+    RAW = r.status === 404 ? VACIO : await r.json();
+    if (!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status);
+    try { const rs = await fetch(urlDatos(sha, 'social.json'), {cache: 'no-store'}); if (rs.ok) SOC = await rs.json(); } catch (e) {}
+    try { const re_ = await fetch(urlDatos(sha, 'encuesta/datos.json'), {cache: 'no-store'}); if (re_.ok) ENC = await re_.json(); } catch (e) {}
+    SHA = sha;
+  } catch (e) {
+    if (!RAW) RAW = VACIO;
+    $('#actualizado').textContent = 'No se pudieron cargar los datos (' + e.message + '). Reintentando…';
+  }
+  prepararFiltros(); pagina();
+  if ($('#modal').classList.contains('open')) renderPanel();
+  if ($('#detalle').classList.contains('open') && DETALLE) abrirDetalle(DETALLE);
+}
+
+/* ======================================================================
+   Filtros (panel izquierdo)
+   ====================================================================== */
+const CADENAS = {GALARMOBIL: 'Galarmobil', GALAR: 'Galarmobil', GALARMOVIL: 'Galarmobil', MULTINIVEL: 'Independientes', INDEPENDIENTE: 'Independientes', INDEPENDIENTES: 'Independientes'};
+const cadenaDe = a => CADENAS[String(a || '').trim().split(/\s+/)[0].toUpperCase()] || 'Otra';
+const FILT = {cadenas: new Set(), agencias: new Set(), ciudades: new Set()};
+let GRUPOS_CAD = {};
+function opciones(sel, todos, valores) {
+  const actual = sel.value;
+  sel.innerHTML = `<option value="">${todos}</option>` + valores.map(z => `<option${z === actual ? ' selected' : ''}>${esc(z)}</option>`).join('');
+  if (actual && !valores.includes(actual)) sel.value = '';
+}
+const paginaActual = () => ({'#competencia': 'comp', '#contenido': 'cont', '#contenido-oficiales': 'cont', '#encuesta': 'enc'}[location.hash] || 'resumen');
+function prepararFiltros() {
+  RAW.vendedores.forEach(v => { v.tipo = v.tipo || 'propio'; v.cadena = v.cadena || cadenaDe(v.agencia || v.zona || ''); v.cadena = v.cadena === 'Multinivel' ? 'Independientes' : v.cadena; v.agencia = v.cadena === 'Independientes' ? '' : (v.agencia || v.zona || 'SIN AGENCIA');
+    v.plataforma = v.plataforma || (String(v.usuario).startsWith('ig:') ? 'instagram' : 'tiktok'); v.handle = v.handle || String(v.usuario).replace(/^ig:/, ''); v.rol = v.rol || 'vendedor'; });
+  const tipo = paginaActual() === 'comp' ? '' : $('#tipo').value;
+  const deTipo = RAW.vendedores.filter(v => (!tipo || v.tipo === tipo) && pasaGlobal(v));
+  const grupos = {};
+  deTipo.forEach(v => (grupos[grupoDe(v)] ||= new Set()).add(v.cadena));
+  [...FILT.cadenas].forEach(c => { if (!deTipo.some(v => v.cadena === c)) FILT.cadenas.delete(c); });
+  GRUPOS_CAD = grupos;
+  $('#f-cadenas').innerHTML = ['Galarmobil', 'Competencia'].filter(g => grupos[g]).map(g => {
+    const n = [...grupos[g]].filter(c => FILT.cadenas.has(c)).length;
+    return `<label class="grp" title="Elegir o quitar todas las de ${g}"><input type="checkbox" data-grupo="${g}"${n && n === grupos[g].size ? ' checked' : ''}${n && n < grupos[g].size ? ' data-medio="1"' : ''}>${g}</label>` +
+      [...grupos[g]].sort().map(c => `<label><input type="checkbox" value="${esc(c)}"${FILT.cadenas.has(c) ? ' checked' : ''}>${puntoMarca(c)}${esc(c)}</label>`).join(''); }).join('') || '<span class="hint">Sin cuentas</span>';
+  $('#f-cadenas').querySelectorAll('[data-medio]').forEach(i => i.indeterminate = true);
+  $('#f-cad-n').textContent = FILT.cadenas.size ? '(' + FILT.cadenas.size + ')' : '';
+  pintarMulti('ciudad', [...new Set(deTipo.filter(v => !FILT.cadenas.size || FILT.cadenas.has(v.cadena)).map(ciudadDe).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')));
+  pintarMulti('agencia', [...new Set(deTipo.filter(v => (!FILT.cadenas.size || FILT.cadenas.has(v.cadena)) && (!FILT.ciudades.size || FILT.ciudades.has(ciudadDe(v))) && v.agencia).map(v => v.agencia))].sort());
+}
+/** Cuentas que pasan los filtros del panel izquierdo. */
+function cuentasFiltradas(ignorarGrupo = false, ignorarCiudad = false) {
+  const tipo = ignorarGrupo ? '' : $('#tipo').value, ags = FILT.agencias, q = norm($('#buscar').value.trim()), cds = ignorarCiudad ? new Set() : FILT.ciudades;
+  return RAW.vendedores.filter(v => v.activo !== false && pasaGlobal(v) && (!tipo || v.tipo === tipo) && (!cds.size || cds.has(ciudadDe(v))) &&
+    (!FILT.cadenas.size || FILT.cadenas.has(v.cadena)) && (!ags.size || ags.has(v.agencia)) &&
+    (!q || norm(v.nombre).includes(q) || norm(v.handle).includes(q) || norm(v.agencia).includes(q)));
+}
+/** Periodo elegido con las fechas del panel: {desde, hasta (fin del día), hoy0 (inicio del último día), dias}. */
+function periodo() {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const leer = (id, def) => { const x = $('#' + id).value; if (!x) return def; const [y, m, d] = x.split('-'); return new Date(+y, m - 1, +d).getTime(); };
+  let desde = leer('f-desde', hoy.getTime() - 6 * 86400000), hoy0 = Math.min(leer('f-hasta', hoy.getTime()), hoy.getTime());
+  if (desde > hoy0) [desde, hoy0] = [hoy0, desde];
+  return {desde, hoy0, hasta: hoy0 + 86400000 - 1, dias: Math.round((hoy0 - desde) / 86400000) + 1};
+}
+function textoPeriodo() {
+  const {desde, hoy0} = periodo(), f = t => new Date(t).toLocaleDateString('es-EC', {day: '2-digit', month: 'short', year: 'numeric'});
+  return desde === hoy0 ? f(desde) : f(desde) + ' – ' + f(hoy0);
+}
+(function fechasIniciales() {
+  const hoy = new Date(), iso = d => diaKey(d);
+  $('#f-hasta').value = iso(hoy); $('#f-desde').value = iso(new Date(hoy.getTime() - 6 * 86400000));
+  $('#f-desde').max = $('#f-hasta').max = iso(hoy);
+})();
+
+/* ======================================================================
+   Jerarquía Grupo → Cadena → Agencia → Cuenta, drill y selección cruzada
+   ====================================================================== */
+const NIV = ['Grupo', 'Cadena / empresa', 'Agencia', 'Cuenta'];
+const grupoDe = v => v.tipo === 'competencia' ? 'Competencia' : 'Galarmobil';
+const claveN = (v, i) => [grupoDe(v), v.cadena, v.agencia || '—', v.usuario].slice(0, i + 1).join(' › ');
+const etqN = (v, i) => [grupoDe(v), v.cadena, v.agencia || '— (' + v.cadena + ')', v.nombre][i];
+const VIS = {};
+const NIVEL_INICIAL = {gL: 1, mL: 1, gL2: 1, mL2: 1, gC2: 1, mC2: 1, gC: 1, mC: 1};
+const vis = id => VIS[id] ||= {nivel: NIVEL_INICIAL[id] ?? 1, ruta: [], drill: false};
+let SEL = null;   // {vis, nivel, claves:Set, etq:Map}
+
+const enRuta = (v, st) => st.ruta.every(r => claveN(v, r.nivel) === r.clave);
+/** Aplica la selección hecha en otro visual (filtro cruzado). */
+const cruzar = (visId, cuentas) => !SEL || SEL.vis === visId ? cuentas : cuentas.filter(v => SEL.claves.has(claveN(v, SEL.nivel)));
+function miembros(cuentas, st) {
+  const m = new Map();
+  cuentas.filter(v => enRuta(v, st)).forEach(v => {
+    const k = claveN(v, st.nivel);
+    if (!m.has(k)) m.set(k, {clave: k, etq: etqN(v, st.nivel), v, cs: []});
+    m.get(k).cs.push(v);
+  });
+  return [...m.values()];
+}
+function controles(id) {
+  const st = vis(id), el = document.querySelector(`[data-ctl="${id}"]`);
+  if (!el) return;
+  const ruta = st.ruta.map(r => esc(r.etq)).join(' › ');
+  el.innerHTML = `<span class="nivel">${ruta ? ruta + ' › ' : ''}<b>${NIV[st.nivel]}</b></span>` +
+    `<button type="button" class="ic" data-vis="${id}" data-acc="up" title="Subir un nivel (más resumido)"${st.nivel > 0 ? '' : ' disabled'}>↑</button>` +
+    `<button type="button" class="ic${st.drill ? ' on' : ''}" data-vis="${id}" data-acc="drill" aria-pressed="${st.drill}" title="Modo detalle: activa y haz clic en una fila para ver solo su detalle"${st.nivel < 3 ? '' : ' disabled'}>↓</button>` +
+    `<button type="button" class="ic" data-vis="${id}" data-acc="next" title="Bajar al siguiente nivel mostrando todo"${st.nivel < 3 ? '' : ' disabled'}>⇊</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-acc]');
+  if (!b) return;
+  const id = b.dataset.vis, st = vis(id);
+  if (b.dataset.acc === 'up') {
+    if (st.ruta.length && st.ruta[st.ruta.length - 1].nivel >= st.nivel - 1) st.ruta.pop();
+    st.nivel = Math.max(0, st.nivel - 1);
+  } else if (b.dataset.acc === 'drill') st.drill = !st.drill;
+  else if (b.dataset.acc === 'next') st.nivel = Math.min(3, st.nivel + 1);
+  if (SEL?.vis === id) SEL = null;
+  renderPagina();
+});
+/** Clic en una fila o serie: entra al detalle (modo ↓) o selecciona para filtrar la página. */
+function elegir(id, clave, etq, multi) {
+  const st = vis(id);
+  if (st.drill && st.nivel < 3) {
+    st.ruta.push({nivel: st.nivel, clave, etq}); st.nivel++;
+    if (SEL?.vis === id) SEL = null;
+    return renderPagina();
+  }
+  if (!SEL || SEL.vis !== id || SEL.nivel !== st.nivel) SEL = {vis: id, nivel: st.nivel, claves: new Set(), etq: new Map()};
+  if (multi) {
+    if (SEL.claves.has(clave)) { SEL.claves.delete(clave); SEL.etq.delete(clave); } else { SEL.claves.add(clave); SEL.etq.set(clave, etq); }
+  } else if (SEL.claves.size === 1 && SEL.claves.has(clave)) SEL.claves.clear();
+  else { SEL.claves = new Set([clave]); SEL.etq = new Map([[clave, etq]]); }
+  if (!SEL.claves.size) SEL = null;
+  renderPagina();
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('a,button')) return;
+  const tr = e.target.closest('tr[data-fv]');
+  if (!tr) return;
+  elegir(tr.dataset.fv, tr.dataset.fk, tr.dataset.fe, e.ctrlKey || e.metaKey || e.shiftKey || !!e.target.closest('.ck'));
+});
+function cajaSeleccion() {
+  const box = $('#sel-box');
+  if (!SEL) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<b>Filtrando por selección (${SEL.claves.size})</b>${[...SEL.etq.values()].map(esc).join(', ')}<br><button type="button" class="link" id="sel-quitar" style="padding:4px 0 0">✕ Quitar selección</button>`;
+  $('#sel-quitar').onclick = () => { SEL = null; renderPagina(); };
+}
+
+/* ======================================================================
+   Estadísticas por cuenta (se calculan una vez por render)
+   ====================================================================== */
+const durLive = (l, ahora) => l.estado === 'EN VIVO' ? Math.max(1, (ahora - l.inicio) / 60000) : (l.min || (l.fin ? (l.fin - l.inicio) / 60000 : 0));
+function statsLives(desde, hasta = Infinity) {
+  const ahora = Date.now(), S = {};
+  RAW.lives.forEach(l => {
+    if (l.inicio < desde || l.inicio > hasta) return;
+    const s = S[l.usuario] ||= {n: 0, min: 0, vis: 0, nVis: 0, picoSum: 0, nPico: 0, vivo: false, ult: 0, dia: {}};
+    const d = durLive(l, ahora), k = diaKey(new Date(l.inicio));
+    s.n++; s.min += d; if (l.vistas != null) { s.vis += l.vistas; s.nVis++; } if (l.pico != null) { s.picoSum += l.pico; s.nPico++; }
+    if (l.estado === 'EN VIVO') s.vivo = true; s.ult = Math.max(s.ult, l.inicio);
+    const dd = s.dia[k] ||= {min: 0, n: 0, vis: 0}; dd.min += d; dd.n++; dd.vis += l.vistas || 0;
+  });
+  return S;
+}
+function aggLives(cuentas, S) {
+  const a = {cuentas: cuentas.length, act: 0, n: 0, min: 0, vis: 0, nVis: 0, picoSum: 0, nPico: 0, vivo: 0, ult: 0};
+  cuentas.forEach(v => { const s = S[v.usuario]; if (!s) return; if (s.n) a.act++; a.n += s.n; a.min += s.min; a.vis += s.vis; a.nVis += s.nVis;
+    a.picoSum += s.picoSum; a.nPico += s.nPico; if (s.vivo) a.vivo++; a.ult = Math.max(a.ult, s.ult); });
+  return a;
+}
+function statsCont(desde, hasta = Infinity) {
+  const S = {}, desdeKey = diaKey(new Date(desde)), hoyKey = diaKey(new Date()), hastaKey = hasta === Infinity ? hoyKey : diaKey(new Date(hasta));
+  Object.entries(SOC.cuentas || {}).forEach(([u, c]) => {
+    const h = c.historial || [], base = [...h].reverse().find(x => x.d <= desdeKey) || h[0];
+    const fin = hastaKey >= hoyKey ? c.seguidores ?? null : ([...h].reverse().find(x => x.d <= hastaKey)?.seguidores ?? null);
+    S[u] = {seg: fin, delta: base && fin != null && base.seguidores != null && h.length > 1 ? fin - base.seguidores : null,
+      err: c.error, n: 0, V: 0, L: 0, C: 0, S: 0, G: 0, nV: 0, IE: 0, ult: 0};
+  });
+  const posts = [];
+  Object.entries(SOC.posts || {}).forEach(([id, p]) => {
+    const s = S[p.usuario] ||= {seg: null, delta: null, n: 0, V: 0, L: 0, C: 0, S: 0, G: 0, nV: 0, IE: 0, ult: 0};
+    if (p.creado <= hasta) s.ult = Math.max(s.ult, p.creado || 0);
+    if (p.creado < desde || p.creado > hasta) return;
+    s.n++; s.V += p.vistas || 0; s.L += p.likes || 0; s.C += p.comentarios || 0; s.S += p.compartidos || 0; s.G += p.guardados || 0;
+    if (p.vistas != null) { s.nV++; s.IE += interacciones(p); }
+    posts.push({id, ...p, er: p.vistas ? interacciones(p) / p.vistas : null});
+  });
+  return {S, posts};
+}
+function aggCont(cuentas, S) {
+  const a = {cuentas: cuentas.length, seg: 0, conSeg: 0, delta: 0, conDelta: 0, n: 0, V: 0, L: 0, C: 0, S: 0, G: 0, nV: 0, IE: 0, act: 0, ult: 0};
+  cuentas.forEach(v => { const s = S[v.usuario]; if (!s) return;
+    if (s.seg != null) { a.seg += s.seg; a.conSeg++; } if (s.delta != null) { a.delta += s.delta; a.conDelta++; }
+    ['n', 'V', 'L', 'C', 'S', 'G', 'nV', 'IE'].forEach(k => a[k] += s[k]); if (s.n) a.act++; a.ult = Math.max(a.ult, s.ult); });
+  return a;
+}
+
+/* ======================================================================
+   Tabla genérica ordenable
+   ====================================================================== */
+const ORD = {};
+document.addEventListener('click', e => {
+  const th = e.target.closest('th[data-ot]');
+  if (!th) return;
+  const o = ORD[th.dataset.ot] ||= {};
+  o.dir = o.k === th.dataset.k ? -o.dir : (th.dataset.num ? -1 : 1); o.k = th.dataset.k;
+  renderPagina();
+});
+/** cols: [{k, t, num, v(row), h(row)}]; opts: {orden:{k,dir}, fila(row)->attrs, pie:[rows], clase} */
+function tabla(el, id, cols, filas, opts = {}) {
+  const o = ORD[id] ||= {...(opts.orden || {k: cols[0].k, dir: 1})};
+  const col = cols.find(c => c.k === o.k) || cols[0];
+  const val = r => { const x = col.v ? col.v(r) : r[col.k]; return x == null || (typeof x === 'number' && !isFinite(x)) ? null : x; };
+  const ord = [...filas].sort((a, b) => { const x = val(a), y = val(b);
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'es')) * o.dir; });
+  const td = (c, r) => `<td${c.num ? ' class="num"' : ''}>${c.h ? c.h(r) : esc(r[c.k] ?? '')}</td>`;
+  el.innerHTML = `<table class="mx ${opts.clase || ''}"><thead><tr>${cols.map(c =>
+      `<th data-ot="${id}" data-k="${c.k}"${c.num ? ' data-num="1" class="num"' : ''} title="Ordenar">${c.t}${c.k === o.k ? `<span class="o">${o.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('')}</tr></thead>
+    <tbody>${ord.map(r => `<tr ${opts.fila ? opts.fila(r) : ''}>${cols.map(c => td(c, r)).join('')}</tr>`).join('') ||
+      `<tr><td colspan="${cols.length}" class="empty">${opts.vacio || 'Sin datos con estos filtros.'}</td></tr>`}</tbody>
+    ${opts.pie?.length ? `<tfoot>${opts.pie.map(r => `<tr class="${r._clase || ''}">${cols.map(c => td(c, r)).join('')}</tr>`).join('')}</tfoot>` : ''}</table>`;
+}
+
+/* ======================================================================
+   Matrices jerárquicas (lives y contenido)
+   ====================================================================== */
+function celdaNombre(r, st, conDetalle) {
+  const v = r.v;
+  if (r._pie) return `<b>${esc(r.etq)}</b>`;
+  const ck = '<span class="ck" title="Agregar a la selección">✓</span> ';
+  if (st.nivel === 0) return `${ck}<b>${esc(r.etq)}</b>`;
+  if (st.nivel === 1) return `${ck}${puntoMarca(v.cadena)}<b>${esc(r.etq)}</b> ${pillTipo(v.tipo)}`;
+  if (st.nivel === 2) return `${ck}${puntoMarca(v.cadena)}<b>${esc(r.etq)}</b> <span class="hint">${esc(v.cadena)}</span>`;
+  return `${ck}${cuentaHtml(v)}${conDetalle ? ` <a class="ver" href="#" data-detalle="${esc(v.usuario)}">lives ›</a>` : ''}`;
+}
+const filaAttrs = (id, st) => r => `class="${SEL?.vis === id && SEL.claves.has(r.clave) ? 'sel' : ''}" data-fv="${id}" data-fk="${esc(r.clave)}" data-fe="${esc(r.etq)}"`;
+function pieMatriz(id, filas, total, agg) {
+  const pie = [{...total, etq: 'Total', _pie: true}];
+  if (SEL?.vis === id) {
+    const sel = filas.filter(r => SEL.claves.has(r.clave));
+    if (sel.length) pie.push({...agg(sel.flatMap(r => r.cs)), etq: 'Selección (' + sel.length + ')', _pie: true, _clase: 'seltot'});
+  }
+  return pie;
+}
+function matrizLives(id, cuentas, S) {
+  const st = vis(id); controles(id);
+  const ms = miembros(cuentas, st).map(m => ({...m, ...aggLives(m.cs, S)}));
+  const maxHc = Math.max(1, ...ms.map(m => m.min / m.cuentas));
+  const p = x => x == null || !isFinite(x) ? null : x;
+  const cols = [
+    {k: 'etq', t: NIV[st.nivel], h: r => celdaNombre(r, st, true)},
+    {k: 'cuentas', t: 'Cuentas', num: 1},
+    {k: 'act', t: 'Hicieron live', num: 1, h: r => `${r.act} <span class="hint">(${r.cuentas ? Math.round(r.act / r.cuentas * 100) : 0}%)</span>`},
+    {k: 'n', t: 'Lives', num: 1},
+    {k: 'min', t: 'Horas', num: 1, h: r => fmtH(r.min)},
+    {k: 'hc', t: 'Horas por cuenta', num: 1, v: r => p(r.min / r.cuentas), h: r => `<b>${fmtH(r.min / (r.cuentas || 1))}</b> ${r._pie ? '' : `<span class="bar"><i style="width:${(r.min / r.cuentas / maxHc * 100).toFixed(1)}%;${st.nivel ? 'background:' + colorMarca(r.v?.cadena) : ''}"></i></span>`}`},
+    {k: 'dur', t: 'Duración prom.', num: 1, v: r => p(r.min / r.n), h: r => r.n ? fmtDur(r.min / r.n) : '—'},
+    {k: 'vis', t: 'Vistas', num: 1, v: r => r.nVis ? r.vis : null, h: r => r.nVis ? fmtN(r.vis) : '—'},
+    {k: 'vpl', t: 'Vistas por live', num: 1, v: r => p(r.vis / r.nVis), h: r => r.nVis ? fmtN(r.vis / r.nVis) : '—'},
+    {k: 'pico', t: 'Pico prom.', num: 1, v: r => p(r.picoSum / r.nPico), h: r => r.nPico ? fmtN(r.picoSum / r.nPico) : '—'},
+    {k: 'vivo', t: 'En vivo', num: 1, h: r => r.vivo ? `<span class="pill live">${r.vivo}</span>` : '0'},
+    {k: 'ult', t: 'Último live', v: r => r.ult || null, h: r => r.ult ? fmtF(r.ult) : '—'},
+  ];
+  const total = aggLives(cuentas.filter(v => enRuta(v, st)), S);
+  tabla($('#' + id), id, cols, ms, {orden: {k: 'hc', dir: -1}, fila: filaAttrs(id, st), clase: st.drill ? 'drill' : '',
+    pie: pieMatriz(id, ms, total, c => aggLives(c, S)), vacio: 'No hay cuentas con estos filtros.'});
+}
+function matrizCont(id, cuentas, S, dias) {
+  const st = vis(id); controles(id);
+  const ms = miembros(cuentas, st).map(m => ({...m, ...aggCont(m.cs, S)}));
+  const p = x => x == null || !isFinite(x) ? null : x;
+  const cols = [
+    {k: 'etq', t: NIV[st.nivel], h: r => celdaNombre(r, st, false)},
+    {k: 'cuentas', t: 'Cuentas', num: 1},
+    {k: 'seg', t: 'Seguidores', num: 1, v: r => r.conSeg ? r.seg : null, h: r => r.conSeg ? `<b>${fmtN(r.seg)}</b>` : (r.cuentas === 1 && S[r.v?.usuario]?.err ? `<span class="err" title="${esc(S[r.v.usuario].err)}">⚠</span>` : '—')},
+    {k: 'delta', t: 'Δ periodo', num: 1, v: r => r.conDelta ? r.delta : null, h: r => r.conDelta ? (r.delta >= 0 ? '<span class="ok">+' : '<span class="err">') + fmtN(r.delta) + '</span>' : '—'},
+    {k: 'n', t: 'Posts', num: 1},
+    {k: 'ps', t: 'Posts / semana', num: 1, v: r => r.n / dias * 7, h: r => f1(r.n / dias * 7)},
+    {k: 'psc', t: 'Posts / sem. por cuenta', num: 1, v: r => p(r.n / r.cuentas / dias * 7), h: r => f1(r.n / (r.cuentas || 1) / dias * 7)},
+    {k: 'V', t: 'Views', num: 1, v: r => r.nV ? r.V : null, h: r => r.nV ? fmtN(r.V) : '—'},
+    {k: 'vp', t: 'Views / post', num: 1, v: r => p(r.V / r.nV), h: r => r.nV ? fmtN(r.V / r.nV) : '—'},
+    {k: 'L', t: 'Likes', num: 1, h: r => r.n ? fmtN(r.L) : '—'},
+    {k: 'C', t: 'Coment.', num: 1, h: r => r.n ? fmtN(r.C) : '—'},
+    {k: 'S', t: 'Compart.', num: 1, h: r => r.n ? fmtN(r.S) : '—'},
+    {k: 'G', t: 'Guard.', num: 1, h: r => r.n ? fmtN(r.G) : '—'},
+    {k: 'er', t: 'Engagement', num: 1, v: r => p(r.IE / r.V), h: r => `<b>${r.V ? pct(r.IE / r.V) : '—'}</b>`},
+    {k: 'ult', t: 'Último post', v: r => r.ult || null, h: r => r.ult ? fmtF(r.ult) : '—'},
+  ];
+  const total = aggCont(cuentas.filter(v => enRuta(v, st)), S);
+  tabla($('#' + id), id, cols, ms, {orden: {k: 'er', dir: -1}, fila: filaAttrs(id, st), clase: st.drill ? 'drill' : '',
+    pie: pieMatriz(id, ms, total, c => aggCont(c, S)), vacio: 'No hay cuentas con estos filtros.'});
+}
+
+/* ======================================================================
+   Gráficos jerárquicos por día / semana / mes
+   ====================================================================== */
+const GRAF = {};
+/* Colores de marca (ajustados para distinguirse entre sí). Galarmobil = línea continua, competencia = punteada.
+   Cada valor: [modo claro, modo oscuro]. */
+const MARCA = {
+  'galarmobil': ['#B40B0B', '#FF5A4F'], 'independientes': ['#7B8494', '#A3ACBB'],
+  'jetour': ['#0B4C9A', '#4D8BE0'], 'chery': ['#8A1538', '#E06A8C'], 'changan': ['#1F6FD1', '#6BA6F0'], 'autolasa': ['#E9A800', '#FFC933'],
+  'gac': ['#1FAE6A', '#4ADE96'], 'gb autos': ['#7E57C2', '#A88BE6'], 'soficar': ['#00897B', '#2BC2B2'], 'byd': ['#2E7D32', '#5DBB63'],
+  'kia': ['#1F2937', '#E5E7EB'], 'maresa': ['#C2185B', '#F0629B'],
+};
+const PALETA = ['#0EA5E9', '#F97316', '#84CC16', '#EC4899', '#14B8A6', '#A855F7', '#EAB308', '#64748B'];
+const oscuro = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
+function colorMarca(cadena) {
+  const m = MARCA[String(cadena || '').toLowerCase()];
+  if (m) return m[oscuro() ? 1 : 0];
+  let h = 0; for (const ch of String(cadena)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return PALETA[h % PALETA.length];
+}
+/** Variación de tono de un color (para agencias/cuentas dentro de una misma cadena). */
+function tono(hex, i) {
+  if (!i) return hex;
+  const t = [0, .32, -.25, .52, -.42, .66, .18, -.12][i % 8], n = parseInt(hex.slice(1), 16);
+  const mez = c => Math.round(t > 0 ? c + (255 - c) * t : c * (1 + t));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(c => mez(c).toString(16).padStart(2, '0')).join('');
+}
+const puntoMarca = c => `<i class="pm" style="background:${colorMarca(c)}"></i>`;
+function cubetas(desde, hoy0, gran) {
+  const clave = t => { const d = new Date(t); if (gran === 'mes') return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    if (gran === 'semana') { const l = new Date(d); l.setHours(0, 0, 0, 0); l.setDate(l.getDate() - (l.getDay() + 6) % 7); return diaKey(l); } return diaKey(d); };
+  const keys = [];
+  for (let t = desde; t <= hoy0; t += 86400000) { const k = clave(t); if (!keys.includes(k)) keys.push(k); }
+  const etq = keys.map(k => { const [y, m, d] = k.split('-'); return gran === 'mes' ? new Date(y, m - 1, 1).toLocaleDateString('es-EC', {month: 'short', year: '2-digit'})
+    : (gran === 'semana' ? 'sem. ' : '') + new Date(y, m - 1, d).toLocaleDateString('es-EC', {day: '2-digit', month: 'short'}); });
+  return {keys, etq, clave};
+}
+/** valor(cuentasDelMiembro, claveCubeta) → número | null */
+function grafico(id, cuentas, cub, valor, fmtY) {
+  const st = vis(id); controles(id);
+  if (!window.Chart) return;
+  let ms = miembros(cuentas, st).map(m => ({...m, serie: cub.keys.map(k => valor(m.cs, k))}));
+  ms.forEach(m => m.tot = m.serie.reduce((s, x) => s + (x || 0), 0));
+  ms.sort((a, b) => b.tot - a.tot);
+  if (ms.length > 9) {   // las 8 más grandes + "Otras"
+    const resto = ms.slice(8), cs = resto.flatMap(m => m.cs);
+    ms = ms.slice(0, 8).concat([{clave: null, etq: 'Otras (' + resto.length + ')', cs, v: {tipo: ''}, serie: cub.keys.map(k => valor(cs, k))}]);
+  }
+  const porCadena = {};
+  const selDeEste = SEL?.vis === id;
+  const ds = ms.map(m => {
+    const comp = m.v.tipo === 'competencia';
+    const color = st.nivel === 0 ? (comp ? '#8b5cf6' : '#14b8c4') : m.clave == null ? '#94a3b8'
+      : tono(colorMarca(m.v.cadena), st.nivel === 1 ? 0 : (porCadena[m.v.cadena] = (porCadena[m.v.cadena] ?? -1) + 1));
+    const atenuar = selDeEste && !SEL.claves.has(m.clave);
+    return {label: m.etq, data: m.serie, _clave: m.clave, borderColor: atenuar ? color + '40' : color, backgroundColor: atenuar ? color + '20' : color + '33',
+      borderWidth: selDeEste && !atenuar ? 3.5 : 2, borderDash: comp && st.nivel > 0 ? [6, 4] : [], tension: .3, fill: st.nivel === 0 && !atenuar,
+      pointRadius: cub.keys.length > 31 ? 0 : 3, spanGaps: true};
+  });
+  const css = getComputedStyle(document.documentElement), mute = css.getPropertyValue('--mute').trim(), line = css.getPropertyValue('--line').trim();
+  const tipo = cub.keys.length === 1 ? 'bar' : 'line';
+  const alClic = (dsIdx, ev) => { const d = ds[dsIdx]; if (d && d._clave) elegir(id, d._clave, d.label, ev?.ctrlKey || ev?.metaKey || ev?.shiftKey); };
+  const opciones_ = {responsive: true, maintainAspectRatio: false, animation: EXPORTANDO ? false : undefined, interaction: {mode: 'nearest', intersect: false},
+    onClick: (e, els, ch) => { const p = ch.getElementsAtEventForMode(e, 'nearest', {intersect: false}, true)[0]; if (p) alClic(p.datasetIndex, e.native); },
+    plugins: {legend: {position: 'bottom', labels: {color: mute, boxWidth: 12, usePointStyle: true, generateLabels: ch => Chart.defaults.plugins.legend.labels.generateLabels(ch).map(i => ({...i, fillStyle: i.strokeStyle}))}, onClick: (e, item) => alClic(item.datasetIndex, e.native)},
+      tooltip: {mode: 'index', callbacks: {label: c => c.dataset.label + ': ' + fmtY(c.parsed.y)}}},
+    scales: {x: {ticks: {color: mute, maxRotation: 0, autoSkip: true}, grid: {display: false}},
+      y: {beginAtZero: true, ticks: {color: mute, callback: v => fmtY(v)}, grid: {color: line}}}};
+  const g = GRAF[id];
+  if (g && g.config.type === tipo) { g.data = {labels: cub.etq, datasets: ds}; g.options = opciones_; g.update(); }
+  else { g?.destroy(); GRAF[id] = new Chart($('#' + id), {type: tipo, data: {labels: cub.etq, datasets: ds}, options: opciones_}); }
+  GRAF[id]._exp = {tipo: 'lineas', etq: cub.etq, fmt: fmtY, series: ds.map(d => ({label: d.label, data: d.data, color: d.borderColor, dash: !!d.borderDash?.length, ancho: d.borderWidth, relleno: d.fill}))};
+}
+const MET_LIVES = {
+  horas: {f: (s, n) => s.min / 60, y: x => f1(x) + ' h'},
+  horasCuenta: {f: (s, n) => s.min / 60 / n, y: x => f1(x) + ' h'},
+  lives: {f: (s, n) => s.n, y: x => fmtN(x)},
+  vistas: {f: (s, n) => s.vis, y: x => fmtN(x)},
+};
+function graficoLives(id, cuentas, S) {
+  const {desde, hoy0} = periodo(), cub = cubetas(desde, hoy0, 'dia'), met = MET_LIVES[$('#' + id + '-met').value];
+  grafico(id, cuentas, cub, (cs, k) => {
+    const s = {min: 0, n: 0, vis: 0};
+    cs.forEach(v => { const d = S[v.usuario]?.dia[k]; if (d) { s.min += d.min; s.n += d.n; s.vis += d.vis; } });
+    return met.f(s, cs.length || 1);
+  }, met.y);
+}
+const MET_CONT = {
+  vistas: ['Views', s => s.nV ? s.V : null, x => fmtN(x)],
+  engagement: ['Engagement %', s => s.V ? s.IE / s.V * 100 : null, x => x == null ? '—' : f1(x) + '%'],
+  posts: ['Publicaciones', s => s.n, x => fmtN(x)],
+  vistasPost: ['Views por post', s => s.nV ? s.V / s.nV : null, x => fmtN(x)],
+  likes: ['Likes', s => s.L, x => fmtN(x)],
+  comentarios: ['Comentarios', s => s.C, x => fmtN(x)],
+  compartidos: ['Compartidos', s => s.S, x => fmtN(x)],
+  guardados: ['Guardados', s => s.G, x => fmtN(x)],
+  seguidores: ['Seguidores (total)', null, x => fmtN(x)],
+};
+['gC-met', 'gC2-met'].forEach(id => { $('#' + id).innerHTML = Object.entries(MET_CONT).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join(''); });
+$('#gC2-met').value = 'engagement'; $('#gC-met').value = 'engagement';
+function graficoCont(id, cuentas) {
+  const {desde, hoy0, hasta} = periodo(), cub = cubetas(desde, hoy0, $('#' + id + '-gran').value);
+  const metK = $('#' + id + '-met').value, [, f, fy] = MET_CONT[metK];
+  // estadísticas por cuenta y cubeta
+  const B = {};
+  Object.values(SOC.posts || {}).forEach(p => {
+    if (p.creado < desde || p.creado > hasta) return;
+    const k = cub.clave(p.creado), s = (B[p.usuario] ||= {})[k] ||= {n: 0, V: 0, L: 0, C: 0, S: 0, G: 0, nV: 0, IE: 0};
+    s.n++; s.V += p.vistas || 0; s.L += p.likes || 0; s.C += p.comentarios || 0; s.S += p.compartidos || 0; s.G += p.guardados || 0;
+    if (p.vistas != null) { s.nV++; s.IE += interacciones(p); }
+  });
+  grafico(id, cuentas, cub, (cs, k) => {
+    if (metK === 'seguidores') {
+      let tot = 0, hay = false;
+      cs.forEach(v => { const h = (SOC.cuentas?.[v.usuario]?.historial || []).filter(x => cub.clave(new Date(x.d + 'T12:00').getTime()) === k && x.seguidores != null);
+        if (h.length) { tot += h[h.length - 1].seguidores; hay = true; } });
+      return hay ? tot : null;
+    }
+    const s = {n: 0, V: 0, L: 0, C: 0, S: 0, G: 0, nV: 0, IE: 0};
+    cs.forEach(v => { const b = B[v.usuario]?.[k]; if (b) Object.keys(s).forEach(x => s[x] += b[x]); });
+    return f(s);
+  }, fy);
+}
+
+/* ======================================================================
+   Páginas
+   ====================================================================== */
+function renderPagina() {
+  cajaSeleccion();
+  const p = paginaActual();
+  p === 'comp' ? renderComp() : p === 'cont' ? renderContenido() : p === 'enc' ? renderEncuesta() : render();
+}
+function pagina() {
+  const p = paginaActual(), pk = p === 'cont' ? 'cont-' + rolCont() : p;
+  if (pagina._ult !== pk) { SEL = null; pagina._ult = pk; }
+  ['resumen', 'comp', 'cont', 'enc'].forEach(k => { $('#p-' + k).hidden = p !== k; });
+  [['resumen', 'resumen'], ['comp', 'comp'], ['cont', 'cont-vendedor'], ['conto', 'cont-oficial'], ['enc', 'enc']].forEach(([t, k]) => $('#t-' + t).classList.toggle('on', pk === k));
+  $('#lbl-rol').style.opacity = p === 'cont' ? .45 : 1; $('#rol').disabled = p === 'cont';
+  $('#lbl-rol').title = p === 'cont' ? 'En las hojas de contenido el tipo de cuenta lo define la pestaña (vendedores u oficiales)' : '';
+  document.querySelectorAll('.solo-resumen').forEach(el => el.style.display = p === 'resumen' ? '' : 'none');
+  document.querySelectorAll('.no-enc').forEach(el => el.style.display = p === 'enc' ? 'none' : '');
+  $('#lbl-tipo').style.opacity = p === 'comp' ? .45 : 1; $('#tipo').disabled = p === 'comp';
+  if (RAW) { prepararFiltros(); renderPagina(); }
+}
+window.addEventListener('hashchange', pagina);
+
+/* ---------- Mejores horarios según el objetivo ---------- */
+const DIAS_L = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const BLOQUE = 3;   // horas por franja
+const franja = t => { const d = new Date(t); return (d.getDay() + 6) % 7 * 10 + Math.floor(d.getHours() / BLOQUE); };
+const etqFranja = k => { const dia = Math.floor(k / 10), h = (k % 10) * BLOQUE; return `${DIAS_L[dia]} ${String(h).padStart(2, '0')}:00–${String(h + BLOQUE).padStart(2, '0')}:00`; };
+/** objetivos: [{obj, num(item)|null, den(item), fmt(v), unidad, menor?}] → mejor franja por promedio num/den */
+function mejoresFranjas(items, tiempo, objetivos) {
+  return objetivos.map(o => {
+    const F = {};
+    items.forEach(it => { const n = o.num(it); if (n == null) return; const k = franja(tiempo(it)), f = F[k] ||= {num: 0, den: 0, c: 0};
+      f.num += n; f.den += o.den ? o.den(it) : 1; f.c++; });
+    const total = Object.values(F).reduce((s, f) => s + f.c, 0);
+    const minN = total >= 30 ? 3 : total >= 8 ? 2 : 1;
+    const cand = Object.entries(F).filter(([, f]) => f.c >= minN && f.den > 0).map(([k, f]) => ({k: +k, v: f.num / f.den, c: f.c}));
+    if (!cand.length) return {obj: o.obj, vacio: true};
+    cand.sort((a, b) => (o.menor ? a.v - b.v : b.v - a.v) || b.c - a.c);
+    const m = cand[0];
+    return {obj: o.obj, cuando: etqFranja(m.k), dato: o.fmt(m.v) + ' ' + o.unidad + ' · ' + m.c + ' ' + (o.muestra || 'casos') + (minN === 1 ? ' · pocos datos' : '')};
+  });
+}
+function pintarInsights(el, titulo, filas, nota) {
+  $(el).innerHTML = `<h3>${titulo}<small>${nota}</small></h3>` + filas.map(f => f.vacio
+    ? `<div class="ins vacio"><span class="obj">${f.obj}</span><span class="cuando">Aún no hay datos suficientes</span></div>`
+    : `<div class="ins"><span class="obj">${f.obj}</span><span class="cuando">${f.cuando}</span><span class="dato">${f.dato}</span></div>`).join('');
+}
+function insightsLives(kp) {
+  const desde90 = Date.now() - 90 * 86400000, ahora = Date.now(), set = new Set(kp.map(v => v.usuario));
+  const propios = RAW.lives.filter(l => set.has(l.usuario) && l.inicio >= desde90);
+  const filas = mejoresFranjas(propios, l => l.inicio, [
+    {obj: 'Para más vistas', num: l => l.vistas, fmt: fmtN, unidad: 'vistas por live', muestra: 'lives'},
+    {obj: 'Para más gente viendo a la vez', num: l => l.pico, fmt: fmtN, unidad: 'de pico promedio', muestra: 'lives'},
+    {obj: 'Para lives más largos', num: l => durLive(l, ahora), fmt: x => fmtDur(x), unidad: 'en promedio', muestra: 'lives'},
+  ]);
+  // franja (entre 08:00 y 23:00) con menos competencia transmitiendo
+  const comp = RAW.vendedores.filter(v => v.tipo === 'competencia' && v.activo !== false && pasaGlobal(v)).map(v => v.usuario), cset = new Set(comp);
+  if (comp.length) {
+    const min = {};
+    for (let d = 0; d < 7; d++) for (let b = Math.ceil(8 / BLOQUE); b < Math.ceil(23 / BLOQUE); b++) min[d * 10 + b] = 0;
+    RAW.lives.filter(l => cset.has(l.usuario) && l.inicio >= desde90).forEach(l => {
+      for (let t = l.inicio; t < l.inicio + durLive(l, ahora) * 60000; t += 5 * 60000) { const k = franja(t); if (k in min) min[k] += 5; } });
+    const nuestro = {};   // desempate: la franja donde a nosotros nos va mejor en vistas
+    propios.forEach(l => { if (l.vistas == null) return; const f = nuestro[franja(l.inicio)] ||= {v: 0, c: 0}; f.v += l.vistas; f.c++; });
+    const prom = k => nuestro[k] ? nuestro[k].v / nuestro[k].c : -1;
+    const [k, m] = Object.entries(min).sort((a, b) => a[1] - b[1] || prom(b[0]) - prom(a[0]))[0];
+    filas.push({obj: 'Menos competencia en vivo', cuando: etqFranja(+k), dato: m ? fmtDur(m) + ' de lives de la competencia' : 'la competencia no hace lives a esa hora'});
+  }
+  pintarInsights('#ins-lives', 'Mejores horarios para hacer live', filas, 'últimos 90 días · franjas de 3 h');
+}
+function insightsPosts(kp) {
+  const desde90 = Date.now() - 90 * 86400000, set = new Set(kp.map(v => v.usuario));
+  const posts = Object.values(SOC.posts || {}).filter(p => set.has(p.usuario) && p.creado >= desde90);
+  pintarInsights('#ins-posts', 'Mejores horarios para publicar', mejoresFranjas(posts, p => p.creado, [
+    {obj: 'Para más alcance (views)', num: p => p.vistas, fmt: fmtN, unidad: 'views por post', muestra: 'posts'},
+    {obj: 'Para más engagement', num: p => p.vistas ? interacciones(p) : null, den: p => p.vistas, fmt: x => pct(x), unidad: 'de engagement', muestra: 'posts'},
+    {obj: 'Para más comentarios', num: p => p.comentarios, fmt: f1, unidad: 'comentarios por post', muestra: 'posts'},
+    {obj: 'Para que lo compartan y guarden', num: p => p.compartidos == null && p.guardados == null ? null : (p.compartidos || 0) + (p.guardados || 0), fmt: f1, unidad: 'compartidos + guardados por post', muestra: 'posts'},
+  ]), 'últimos 90 días · franjas de 3 h');
+}
+
+/* ---------- Lives ---------- */
+function render() {
+  const ahora = Date.now(), {dias, desde, hasta} = periodo();
+  const base = cuentasFiltradas(), S = statsLives(desde, hasta);
+  const porU = Object.fromEntries(RAW.vendedores.map(v => [v.usuario, v]));
+  const kp = cruzar('kpi', base), set = new Set(kp.map(v => v.usuario));
+  const A = aggLives(kp, S);
+  $('#k-vivo').textContent = A.vivo; $('#k-vivo-s').textContent = 'de ' + kp.length + ' cuentas';
+  $('#k-lives').textContent = fmtN(A.n); $('#k-lives-s').textContent = f1(A.n / dias) + ' por día';
+  $('#k-horas').textContent = fmtH(A.min); $('#k-horas-s').textContent = A.act ? fmtH(A.min / A.act) + ' h por cuenta activa' : '';
+  $('#k-prom').textContent = A.n ? fmtDur(A.min / A.n) : '—';
+  $('#k-vis').textContent = A.nVis ? fmtN(A.vis) : '—'; $('#k-vis-s').textContent = A.nVis ? fmtN(A.vis / A.nVis) + ' por live' : 'se registra en cada live';
+  $('#k-act').textContent = A.act + ' / ' + kp.length; $('#k-act-s').textContent = kp.length ? Math.round(A.act / kp.length * 100) + '% de las cuentas' : '';
+
+  graficoLives('gL', cruzar('gL', base), S);
+  matrizLives('mL', cruzar('mL', base), S);
+  porCiudad('L', cruzar('geoL', cuentasFiltradas(false, true)), S, dias);
+
+  // En vivo ahora
+  const enVivo = RAW.lives.filter(l => l.estado === 'EN VIVO' && set.has(l.usuario)).map(l => ({...l, d: durLive(l, ahora), v: porU[l.usuario]})).sort((a, b) => b.d - a.d);
+  $('#vivo-sub').textContent = enVivo.length ? enVivo.length + ' transmitiendo' : '';
+  $('#vivos').innerHTML = enVivo.length ? enVivo.map(l => `
+    <a class="live-item" href="${urlLive(l.v)}" target="_blank" rel="noopener">
+      <span class="dot"></span>
+      <div><div class="n">${esc(l.v.nombre)}</div><div class="m">${esc(hdl(l.v))}${redBadge(l.v)} · ${esc(l.v.cadena)} · ${esc(l.v.agencia || '—')}</div></div>
+      <span class="t">${l.actual != null ? '👁 ' + fmtN(l.actual) + ' viendo · ' : ''}${fmtDur(l.d)} · desde ${new Date(l.inicio).toLocaleTimeString('es-EC', {hour: '2-digit', minute: '2-digit'})}</span>
+    </a>`).join('') : '<div class="empty">Nadie está en vivo en este momento.</div>';
+
+  const lives = RAW.lives.filter(l => set.has(l.usuario) && l.inicio >= desde && l.inicio <= hasta).map(l => ({...l, d: durLive(l, ahora), v: porU[l.usuario]}));
+  ULTIMOS = lives.map(l => ({...l, nombre: l.v.nombre, agencia: l.v.agencia}));
+  $('#heat').innerHTML = mapaCalor(lives, '254,44,85');
+  insightsLives(kp);
+  tabla($('#historial'), 'hist', [
+    {k: 'nombre', t: 'Cuenta', v: l => l.v.nombre, h: l => cuentaHtml(l.v, false)},
+    {k: 'cadena', t: 'Cadena', v: l => l.v.cadena, h: l => esc(l.v.cadena)},
+    {k: 'agencia', t: 'Agencia', v: l => l.v.agencia, h: l => esc(l.v.agencia || '—')},
+    {k: 'inicio', t: 'Inicio', h: l => fmtF(l.inicio)},
+    {k: 'fin', t: 'Fin', v: l => l.fin || Infinity, h: l => l.estado === 'EN VIVO' ? '<span class="pill live">EN VIVO</span>' : fmtF(l.fin)},
+    {k: 'd', t: 'Duración', num: 1, h: l => fmtDur(l.d)},
+    {k: 'vistas', t: 'Vistas', num: 1, h: l => fmtN(l.vistas)},
+    {k: 'pico', t: 'Pico', num: 1, h: l => fmtN(l.pico)},
+    {k: 'titulo', t: 'Título', h: l => `<span style="display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom">${esc(l.titulo || '')}</span>`},
+  ], lives.slice().sort((a, b) => b.inicio - a.inicio).slice(0, 300), {orden: {k: 'inicio', dir: -1}, fila: l => `class="click" data-detalle-fila="${esc(l.usuario)}"`, vacio: 'Sin lives en el periodo.'});
+
+  $('#sinvendedores').hidden = RAW.vendedores.some(v => v.tipo === 'propio');
+  const rev = Math.max(0, ...(RAW.estado || []).map(e => e.ultimaRev || 0));
+  $('#actualizado').textContent = 'Revisión cada ' + RAW.intervalo + ' min · última revisión: ' + (rev ? fmtF(rev) : '—') + ' · se actualiza solo';
+}
+
+/* ---------- Nosotros vs Competencia ---------- */
+function filasVs(el, filas) {
+  $(el).innerHTML = filas.map(([k, a, b, f, cmp]) => {
+    const gana = !cmp || a == null || b == null || a === b ? '' : a > b ? '<span class="gana" style="color:var(--us)">▲ ganamos</span>' : '<span class="gana" style="color:var(--them)">▼ nos ganan</span>';
+    return `<tr><td>${k}<br>${gana}</td><td class="us">${f(a)}</td><td class="them">${f(b)}</td></tr>`;
+  }).join('');
+}
+function renderComp() {
+  const {dias, desde, hasta} = periodo();
+  const base = cuentasFiltradas(true), SL = statsLives(desde, hasta), {S: SC} = statsCont(desde, hasta);
+  $('#c-vacio').hidden = base.some(v => v.tipo === 'competencia');
+  const kp = cruzar('kpi', base);
+  const div = (a, b) => b ? a / b : null, pctf = x => x == null ? '—' : Math.round(x) + '%';
+  const A = aggLives(kp.filter(v => v.tipo !== 'competencia'), SL), B = aggLives(kp.filter(v => v.tipo === 'competencia'), SL);
+  filasVs('#c-vs', [
+    ['Cuentas monitoreadas', A.cuentas, B.cuentas, fmtN, false],
+    ['En vivo ahora', A.vivo, B.vivo, fmtN, true],
+    ['% de cuentas que hicieron live', div(A.act * 100, A.cuentas), div(B.act * 100, B.cuentas), pctf, true],
+    ['Lives', A.n, B.n, fmtN, true],
+    ['Lives por cuenta', div(A.n, A.cuentas), div(B.n, B.cuentas), f1, true],
+    ['Horas en live', A.min, B.min, x => fmtH(x), true],
+    ['Horas por cuenta', div(A.min, A.cuentas), div(B.min, B.cuentas), x => x == null ? '—' : fmtH(x), true],
+    ['Duración promedio por live', div(A.min, A.n), div(B.min, B.n), x => x == null ? '—' : fmtDur(x), true],
+    ['Vistas totales', A.nVis ? A.vis : null, B.nVis ? B.vis : null, fmtN, true],
+    ['Vistas por live', div(A.vis, A.nVis), div(B.vis, B.nVis), fmtN, true],
+    ['Pico promedio de espectadores', div(A.picoSum, A.nPico), div(B.picoSum, B.nPico), fmtN, true],
+  ]);
+  const X = aggCont(kp.filter(v => v.tipo !== 'competencia'), SC), Y = aggCont(kp.filter(v => v.tipo === 'competencia'), SC);
+  filasVs('#c-cont-vs', [
+    ['Cuentas monitoreadas', X.cuentas, Y.cuentas, fmtN, false],
+    ['Seguidores totales', X.conSeg ? X.seg : null, Y.conSeg ? Y.seg : null, fmtN, true],
+    ['Seguidores por cuenta', div(X.seg, X.conSeg), div(Y.seg, Y.conSeg), fmtN, true],
+    ['Seguidores ganados en el periodo', X.conDelta ? X.delta : null, Y.conDelta ? Y.delta : null, fmtN, true],
+    ['Publicaciones', X.n, Y.n, fmtN, true],
+    ['Posts por semana, por cuenta', X.cuentas ? X.n / X.cuentas / dias * 7 : null, Y.cuentas ? Y.n / Y.cuentas / dias * 7 : null, f1, true],
+    ['% de cuentas que publicaron', div(X.act * 100, X.cuentas), div(Y.act * 100, Y.cuentas), pctf, true],
+    ['Views por post', div(X.V, X.nV), div(Y.V, Y.nV), fmtN, true],
+    ['Likes por post', div(X.L, X.n), div(Y.L, Y.n), fmtN, true],
+    ['Comentarios por post', div(X.C, X.n), div(Y.C, Y.n), f1, true],
+    ['Compartidos por post', div(X.S, X.n), div(Y.S, Y.n), f1, true],
+    ['Guardados por post', div(X.G, X.n), div(Y.G, Y.n), f1, true],
+    ['Engagement', div(X.IE, X.V), div(Y.IE, Y.V), pct, true],
+  ]);
+  graficoLives('gL2', cruzar('gL2', base), SL);
+  matrizLives('mL2', cruzar('mL2', base), SL);
+  graficoCont('gC2', cruzar('gC2', base));
+  matrizCont('mC2', cruzar('mC2', base), SC, dias);
+  const ahora = Date.now(), porU = Object.fromEntries(kp.map(v => [v.usuario, v]));
+  const lives = RAW.lives.filter(l => porU[l.usuario] && l.inicio >= desde && l.inicio <= hasta).map(l => ({...l, d: durLive(l, ahora), v: porU[l.usuario]}));
+  $('#c-heat-us').innerHTML = mapaCalor(lives.filter(l => l.v.tipo !== 'competencia'), '20,184,196');
+  $('#c-heat-them').innerHTML = mapaCalor(lives.filter(l => l.v.tipo === 'competencia'), '139,92,246');
+  $('#actualizado').textContent = 'Comparativo Galarmobil vs competencia · ' + textoPeriodo();
+}
+
+/* ---------- Contenido ---------- */
+function renderContenido() {
+  const {dias, desde, hasta} = periodo();
+  const base = cuentasFiltradas(), {S, posts: todos} = statsCont(desde, hasta);
+  $('#s-vacio').hidden = Object.keys(SOC.cuentas || {}).length > 0;
+  $('#s-aviso-ig').hidden = !base.some(v => v.plataforma === 'instagram');
+  const kp = cruzar('kpi', base), set = new Set(kp.map(v => v.usuario)), porU = Object.fromEntries(kp.map(v => [v.usuario, v]));
+  const posts = todos.filter(p => set.has(p.usuario));
+
+  graficoCont('gC', cruzar('gC', base));
+  matrizCont('mC', cruzar('mC', base), S, dias);
+  top5(posts, porU);
+  porCiudad('C', cruzar('geoC', cuentasFiltradas(false, true)), S, dias);
+  // los gráficos de barras siempre muestran Galarmobil y competencia; una selección hecha en ellos se resalta en los tres (no los vacía)
+  const todasCad = cuentasFiltradas(true), deBarra = ['bT', 'bP', 'bC'].includes(SEL?.vis), cb = id => deBarra ? todasCad : cruzar(id, todasCad);
+  barrasCadena('bT', cb('bT'), S, dias);
+  barrasCadena('bP', cb('bP').filter(v => v.tipo !== 'competencia'), S, dias);
+  barrasCadena('bC', cb('bC').filter(v => v.tipo === 'competencia'), S, dias);
+  cuentaVsCuenta(S, dias);
+
+  const H = Array.from({length: 7}, () => Array(24).fill(0));
+  posts.forEach(p => { const d = new Date(p.creado); H[(d.getDay() + 6) % 7][d.getHours()]++; });
+  const maxH = Math.max(1, ...H.flat());
+  let hh = '<div></div>' + Array.from({length: 24}, (_, h) => `<div class="h">${h % 3 === 0 ? h : ''}</div>`).join('');
+  H.forEach((f, di) => { hh += `<div>${DIAS[di]}</div>` + f.map((c, h) => `<div class="c" title="${DIAS[di]} ${h}:00 · ${c} post${c === 1 ? '' : 's'}" style="${c ? `background:rgba(254,44,85,${(0.15 + c / maxH * 0.85).toFixed(2)})` : ''}"></div>`).join(''); });
+  $('#s-heat').innerHTML = hh;
+  insightsPosts(kp);
+
+  $('#s-top-sub').textContent = posts.length > 200 ? 'mostrando 200 de ' + posts.length : posts.length + ' publicaciones';
+  tabla($('#s-posts-t'), 'posts', [
+    {k: 'creado', t: 'Publicado', h: p => new Date(p.creado).toLocaleString('es-EC', {weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'})},
+    {k: 'cuenta', t: 'Cuenta', v: p => porU[p.usuario].nombre, h: p => cuentaHtml(porU[p.usuario], false)},
+    {k: 'cadena', t: 'Cadena / empresa', v: p => porU[p.usuario].cadena, h: p => esc(porU[p.usuario].cadena)},
+    {k: 'desc', t: 'Descripción', h: p => `<span style="display:inline-block;max-width:280px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom" title="${esc(p.desc)}">${esc(p.desc) || '<span class="hint">sin descripción</span>'}</span>`},
+    {k: 'vistas', t: 'Views', num: 1, h: p => `<b>${fmtN(p.vistas)}</b>`},
+    {k: 'likes', t: 'Likes', num: 1, h: p => fmtN(p.likes)},
+    {k: 'comentarios', t: 'Coment.', num: 1, h: p => fmtN(p.comentarios)},
+    {k: 'compartidos', t: 'Compart.', num: 1, h: p => fmtN(p.compartidos)},
+    {k: 'guardados', t: 'Guard.', num: 1, h: p => fmtN(p.guardados)},
+    {k: 'er', t: 'Engagement', num: 1, h: p => `<b>${pct(p.er)}</b>`},
+    {k: 'link', t: '', v: () => 0, h: p => `<a class="u" href="${urlPost(p, porU[p.usuario])}" target="_blank" rel="noopener">ver ↗</a>`},
+  ], posts.slice().sort((a, b) => (b.er ?? -1) - (a.er ?? -1)).slice(0, 200), {orden: {k: 'er', dir: -1}, vacio: 'Sin publicaciones en el periodo.'});
+  $('#actualizado').textContent = (rolCont() === 'oficial' ? 'Cuentas oficiales' : 'Cuentas de vendedores') + ' · ' + textoPeriodo() + ' · métricas de contenido cada hora · última actualización: ' + (SOC.generado ? fmtF(SOC.generado) : '—');
+}
+
+/* ---------- Top 5 con la portada real de TikTok ---------- */
+const PORTADAS = {}, PORTADA_CORS = true;   // el CDN de TikTok responde con CORS abierto: así las portadas salen también en el PDF
+function portada(url) {
+  return PORTADAS[url] ||= fetch('https://www.tiktok.com/oembed?url=' + encodeURIComponent(url)).then(r => r.ok ? r.json() : null)
+    .then(j => j?.thumbnail_url || null).catch(() => { delete PORTADAS[url]; return null; });
+}
+const MET_T5 = {vistas: ['views', fmtN], likes: ['likes', fmtN], comentarios: ['comentarios', fmtN], compartidos: ['compartidos', fmtN], guardados: ['guardados', fmtN], er: ['de engagement', pct]};
+function top5(posts, porU) {
+  const k = $('#t5-met').value, [unidad, fmt] = MET_T5[k];
+  const lista = posts.filter(p => p[k] != null && (k !== 'er' || (p.vistas || 0) >= 300)).sort((a, b) => b[k] - a[k]).slice(0, 5);
+  $('#t5-sub').textContent = k === 'er' ? 'entre publicaciones con 300 views o más' : posts.length + ' publicaciones en el periodo';
+  $('#t5').innerHTML = lista.map((p, i) => { const v = porU[p.usuario], url = urlPost(p, v), tt = v.plataforma !== 'instagram';
+    return `<a class="t5" href="${esc(url)}" target="_blank" rel="noopener">
+      <div class="t5-img" ${tt || p.portada ? `data-portada="${esc(url)}" data-src="${esc(p.portada || '')}"` : ''}>${tt || p.portada ? 'Cargando portada…' : 'Instagram'}<span class="t5-n">#${i + 1}</span><span class="t5-v">${fmt(p[k])} ${unidad}</span></div>
+      <div class="t5-b">${puntoMarca(v.cadena)}<b>${esc(hdl(v))}</b> <span class="hint">${esc(v.cadena)}</span>
+        <div class="d">${esc(p.desc || '') || 'sin descripción'}</div>
+        <div class="m">${new Date(p.creado).toLocaleDateString('es-EC', {day: '2-digit', month: 'short'})} · 👁 ${fmtN(p.vistas)} · ♥ ${fmtN(p.likes)} · 💬 ${fmtN(p.comentarios)} · ↗ ${fmtN(p.compartidos)}</div></div></a>`; }).join('')
+    || '<div class="empty" style="grid-column:1/-1">Sin publicaciones en el periodo.</div>';
+  $('#t5').querySelectorAll('[data-portada]').forEach(box => { const txt = box.firstChild; (box.dataset.src ? Promise.resolve(box.dataset.src) : portada(box.dataset.portada)).then(src => {
+    if (!box.isConnected) return;
+    if (!src) { txt.textContent = 'Sin portada'; return; }
+    const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.crossOrigin = PORTADA_CORS ? 'anonymous' : null; img.src = src;
+    img.onload = () => { txt.textContent = ''; }; img.onerror = () => { img.remove(); if (src === box.dataset.src) { box.dataset.src = ''; portada(box.dataset.portada).then(s2 => { if (!s2) { txt.textContent = 'Sin portada'; return; } const i2 = new Image(); i2.referrerPolicy = 'no-referrer'; i2.src = s2; i2.onload = () => { txt.textContent = ''; }; i2.onerror = () => { txt.textContent = 'Sin portada'; i2.remove(); }; box.prepend(i2); }); } else txt.textContent = 'Sin portada'; }; box.prepend(img);
+  }); });
+}
+
+/* ---------- Barras por cadena ---------- */
+const MET_BAR = {
+  vistas: ['Views', a => a.nV ? a.V : null, fmtN],
+  vistasPost: ['Views por post', a => a.nV ? a.V / a.nV : null, fmtN],
+  engagement: ['Engagement', a => a.V ? a.IE / a.V * 100 : null, x => f1(x) + '%'],
+  seguidores: ['Seguidores', a => a.conSeg ? a.seg : null, fmtN],
+  segCuenta: ['Seguidores por cuenta', a => a.conSeg ? a.seg / a.conSeg : null, fmtN],
+  delta: ['Seguidores ganados', a => a.conDelta ? a.delta : null, fmtN],
+  posts: ['Publicaciones', a => a.n, fmtN],
+  postsSem: ['Posts por semana, por cuenta', (a, d) => a.cuentas ? a.n / a.cuentas / d * 7 : null, f1],
+  likes: ['Likes', a => a.L, fmtN],
+  likesPost: ['Likes por post', a => a.n ? a.L / a.n : null, fmtN],
+  comentarios: ['Comentarios', a => a.C, fmtN],
+  compartidos: ['Compartidos', a => a.S, fmtN],
+  guardados: ['Guardados', a => a.G, fmtN],
+  cuentas: ['Cuentas', a => a.cuentas, fmtN],
+};
+document.querySelectorAll('.bmet').forEach(sel => { sel.innerHTML = Object.entries(MET_BAR).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join(''); });
+$('#bT-met').value = $('#bP-met').value = $('#bC-met').value = 'engagement';   // contenido: por defecto todo por engagement
+function barrasCadena(id, cuentas, S, dias) {
+  if (!window.Chart) return;
+  const [nombre, f, fmt] = MET_BAR[$('#' + id + '-met').value];
+  const st = vis(id); st.nivel = 1; st.ruta = []; st.drill = false;
+  const filas = miembros(cuentas, st).map(m => ({...m, val: f(aggCont(m.cs, S), dias)})).filter(m => m.val != null && isFinite(m.val)).sort((a, b) => b.val - a.val);
+  const box = $('#' + id + '-box');
+  box.style.height = Math.max(160, filas.length * 30 + 50) + 'px';
+  box.querySelector('.vacio-g')?.remove();
+  if (!filas.length) { box.insertAdjacentHTML('beforeend', '<div class="vacio-g">Sin datos con estos filtros.</div>'); GRAF[id]?.destroy(); delete GRAF[id]; return; }
+  const resaltar = ['bT', 'bP', 'bC'].includes(SEL?.vis) && SEL.nivel === 1;
+  const apagada = m => resaltar && !SEL.claves.has(m.clave);
+  const colores = filas.map(m => { const c = colorMarca(m.v.cadena);
+    return apagada(m) ? c + '30' : m.v.tipo === 'competencia' ? c + 'B3' : c; });
+  const css = getComputedStyle(document.documentElement), mute = css.getPropertyValue('--mute').trim(), line = css.getPropertyValue('--line').trim(), ink = css.getPropertyValue('--ink').trim();
+  const data = {labels: filas.map(m => m.etq + (m.v.tipo === 'competencia' ? ' ·c' : '')), datasets: [{label: nombre, data: filas.map(m => m.val), backgroundColor: colores,
+    borderColor: filas.map(m => colorMarca(m.v.cadena) + (apagada(m) ? '40' : '')), borderWidth: filas.map(m => m.v.tipo === 'competencia' ? 1.5 : 0), borderRadius: 5, barThickness: 18}]};
+  const options = {indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: EXPORTANDO ? false : undefined,
+    onClick: (e, els) => { const el = els[0]; if (el) { const m = filas[el.index]; elegir(id, m.clave, m.etq, e.native?.ctrlKey || e.native?.metaKey || e.native?.shiftKey); } },
+    onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : ''; },
+    plugins: {legend: {display: false}, tooltip: {callbacks: {title: c => filas[c[0].dataIndex].etq + (filas[c[0].dataIndex].v.tipo === 'competencia' ? ' (competencia)' : ' (Galarmobil)'),
+      label: c => nombre + ': ' + fmt(c.parsed.x) + ' · ' + filas[c.dataIndex].cs.length + ' cuenta' + (filas[c.dataIndex].cs.length === 1 ? '' : 's')}}},
+    scales: {x: {beginAtZero: true, ticks: {color: mute, callback: x => fmt(x)}, grid: {color: line}},
+      y: {ticks: {color: ink, font: {weight: '600'}, callback: (v, i) => filas[i]?.etq}, grid: {display: false}}}};
+  const g = GRAF[id];
+  if (g) { g.data = data; g.options = options; g.update(); } else GRAF[id] = new Chart($('#' + id), {type: 'bar', data, options});
+  GRAF[id]._exp = {tipo: 'barras', nombre, fmt, filas: filas.map((m, i) => ({etq: m.etq, val: m.val, color: colores[i], borde: colorMarca(m.v.cadena), comp: m.v.tipo === 'competencia', n: m.cs.length}))};
+}
+
+/* ---------- Cuenta vs cuenta ---------- */
+const CMP = {A: {cad: '', cta: ''}, B: {cad: '', cta: ''}};
+function cuentaVsCuenta(S, dias) {
+  const todas = RAW.vendedores.filter(v => v.activo !== false && pasaGlobal(v));
+  const seg = v => S[v.usuario]?.seg ?? -1;
+  const cads = {};
+  todas.forEach(v => (cads[v.cadena] ||= {tipo: v.tipo, cs: []}).cs.push(v));
+  const nombres = Object.keys(cads).sort((a, b) => a.localeCompare(b, 'es'));
+  const props = nombres.filter(c => cads[c].tipo !== 'competencia'), comps = nombres.filter(c => cads[c].tipo === 'competencia');
+  const mayor = lista => lista.slice().sort((a, b) => cads[b].cs.reduce((s, v) => s + Math.max(0, seg(v)), 0) - cads[a].cs.reduce((s, v) => s + Math.max(0, seg(v)), 0))[0] || '';
+  if (!cads[CMP.A.cad]) CMP.A = {cad: mayor(props) || nombres[0] || '', cta: ''};
+  if (!cads[CMP.B.cad]) CMP.B = {cad: mayor(comps) || nombres[1] || nombres[0] || '', cta: ''};
+  const lado = L => {
+    const c = CMP[L], cs = (cads[c.cad]?.cs || []).slice().sort((a, b) => seg(b) - seg(a));
+    if (c.cta !== '*' && !cs.some(v => v.usuario === c.cta)) c.cta = cs[0]?.usuario || '';
+    const og = (t, l) => l.length ? `<optgroup label="${t}">${l.map(n => `<option${n === c.cad ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>` : '';
+    $('#c' + L + '-cad').innerHTML = og('Galarmobil', props) + og('Competencia', comps);
+    $('#c' + L + '-cta').innerHTML = `<option value="*"${c.cta === '*' ? ' selected' : ''}>Toda la cadena (${cs.length} cuentas)</option>` +
+      cs.map(v => `<option value="${esc(v.usuario)}"${v.usuario === c.cta ? ' selected' : ''}>${esc(hdl(v))}${v.plataforma === 'instagram' ? ' (IG)' : ''} · ${S[v.usuario]?.seg != null ? fmtN(S[v.usuario].seg) + ' seg.' : 'sin datos'}</option>`).join('');
+    const sel = c.cta === '*' ? cs : cs.filter(v => v.usuario === c.cta);
+    return {a: aggCont(sel, S), etq: c.cta === '*' ? c.cad + ' (toda la cadena)' : sel[0] ? hdl(sel[0]) : '—', cad: c.cad};
+  };
+  const A = lado('A'), B = lado('B');
+  $('#cA-h').innerHTML = puntoMarca(A.cad) + esc(A.etq); $('#cB-h').innerHTML = puntoMarca(B.cad) + esc(B.etq);
+  const div = (x, y) => y ? x / y : null, a = A.a, b = B.a;
+  const filas = [
+    ['Seguidores', a.conSeg ? a.seg : null, b.conSeg ? b.seg : null, fmtN],
+    ['Seguidores ganados en el periodo', a.conDelta ? a.delta : null, b.conDelta ? b.delta : null, fmtN],
+    ['Publicaciones', a.n, b.n, fmtN],
+    ['Posts por semana', a.n / dias * 7, b.n / dias * 7, f1],
+    ['Views', a.nV ? a.V : null, b.nV ? b.V : null, fmtN],
+    ['Views por post', div(a.V, a.nV), div(b.V, b.nV), fmtN],
+    ['Likes', a.L, b.L, fmtN],
+    ['Likes por post', div(a.L, a.n), div(b.L, b.n), fmtN],
+    ['Comentarios', a.C, b.C, fmtN],
+    ['Comentarios por post', div(a.C, a.n), div(b.C, b.n), f1],
+    ['Compartidos', a.S, b.S, fmtN],
+    ['Guardados', a.G, b.G, fmtN],
+    ['Engagement', div(a.IE, a.V), div(b.IE, b.V), pct],
+    ['Último post', a.ult || null, b.ult || null, x => x ? fmtF(x) : '—'],
+  ];
+  $('#cAB').innerHTML = filas.map(([k, x, y, f]) => {
+    const ok = x != null && y != null && x !== y, ga = ok && x > y, gb = ok && y > x;
+    return `<tr><td>${k}</td><td class="us${ga ? ' gana' : ''}">${x == null ? '—' : f(x)}${ga ? ' ▲' : ''}</td><td class="them${gb ? ' gana' : ''}">${y == null ? '—' : f(y)}${gb ? ' ▲' : ''}</td></tr>`;
+  }).join('');
+}
+['A', 'B'].forEach(L => {
+  $('#c' + L + '-cad').addEventListener('change', e => { CMP[L] = {cad: e.target.value, cta: ''}; renderPagina(); });
+  $('#c' + L + '-cta').addEventListener('change', e => { CMP[L].cta = e.target.value; renderPagina(); });
+});
+
+/* ======================================================================
+   Geografía: ciudad de cada agencia, filtro de ciudad y mapa por ciudad
+   ====================================================================== */
+const CIUDADES = {   // ciudad: [provincia, latitud, longitud]
+  'Guayaquil': ['Guayas', -2.19, -79.89], 'Durán': ['Guayas', -2.17, -79.83], 'Daule': ['Guayas', -1.86, -79.98], 'Balzar': ['Guayas', -1.36, -79.91],
+  'Santa Lucía': ['Guayas', -1.71, -79.98], 'Naranjal': ['Guayas', -2.67, -79.62], 'El Empalme': ['Guayas', -1.05, -79.64], 'Naranjito': ['Guayas', -2.17, -79.47],
+  'Milagro': ['Guayas', -2.13, -79.59], 'Playas': ['Guayas', -2.63, -80.39], 'La Troncal': ['Cañar', -2.42, -79.34], 'La Libertad': ['Santa Elena', -2.23, -80.91],
+  'Salinas': ['Santa Elena', -2.21, -80.97], 'Babahoyo': ['Los Ríos', -1.80, -79.53], 'Quevedo': ['Los Ríos', -1.02, -79.46], 'Vinces': ['Los Ríos', -1.55, -79.75],
+  'Ventanas': ['Los Ríos', -1.45, -79.46], 'Chone': ['Manabí', -0.70, -80.09], 'Calceta': ['Manabí', -0.85, -80.17], 'San Vicente': ['Manabí', -0.60, -80.41],
+  'Manta': ['Manabí', -0.95, -80.73], 'Jipijapa': ['Manabí', -1.35, -80.58], 'Portoviejo': ['Manabí', -1.05, -80.45], 'Santa Ana': ['Manabí', -1.21, -80.37],
+  'Pedernales': ['Manabí', 0.07, -80.05], 'El Carmen': ['Manabí', -0.27, -79.46], 'Rocafuerte': ['Manabí', -0.92, -80.45], 'La Maná': ['Cotopaxi', -0.94, -79.22],
+  'Cuenca': ['Azuay', -2.90, -79.00], 'Loja': ['Loja', -4.00, -79.20], 'Machala': ['El Oro', -3.26, -79.96], 'Pasaje': ['El Oro', -3.33, -79.81],
+  'Santa Rosa': ['El Oro', -3.45, -79.96], 'Piñas': ['El Oro', -3.68, -79.68], 'Ambato': ['Tungurahua', -1.25, -78.62], 'Guaranda': ['Bolívar', -1.59, -79.00],
+  'Latacunga': ['Cotopaxi', -0.93, -78.62], 'Riobamba': ['Chimborazo', -1.67, -78.65], 'Santo Domingo': ['Santo Domingo', -0.25, -79.17],
+  'La Concordia': ['Santo Domingo', 0.00, -79.40], 'Quinindé': ['Esmeraldas', 0.33, -79.47], 'Esmeraldas': ['Esmeraldas', 0.97, -79.65],
+  'Cayambe': ['Pichincha', 0.04, -78.15], 'El Quinche': ['Pichincha', -0.11, -78.30], 'Ibarra': ['Imbabura', 0.35, -78.12], 'Otavalo': ['Imbabura', 0.23, -78.26],
+  'Lago Agrio': ['Sucumbíos', 0.09, -76.89], 'El Coca': ['Orellana', -0.46, -76.99], 'Machachi': ['Pichincha', -0.51, -78.57], 'Sangolquí': ['Pichincha', -0.33, -78.45],
+  'Quito': ['Pichincha', -0.18, -78.47],
+};
+// palabras de la agencia → ciudad (malls y sectores incluidos). Se prueban de la más larga a la más corta.
+const LUGAR_CIUDAD = Object.entries({
+  'Guayaquil': ['9 DE OCTUBRE', 'ALBORADA', 'CITY MALL', 'MALL DEL NORTE', 'MALL DEL SOL', 'MALL DEL SUR', 'GUASMO', 'POLICENTRO', 'RIOCENTRO', 'PORTETE',
+    'VIA A LA COSTA', 'PIAZZA', 'PARQUE CALIFORNIA', 'EL DORADO', 'CENTRO GYE', 'GYE', 'GUAYAQUIL', 'AMERICAS', 'SAMBORONDON'],
+  'Quito': ['LA PRENSA', 'NACIONES UNIDAS', 'QUICENTRO', 'RECREO', 'CHILLOGALLO', 'GUAMANI', 'NUEVA AURORA', 'CALDERON', 'CARAPUNGO', 'COMITE DEL PUEBLO',
+    'CONDADO', 'PORTAL SHOPPING', 'SAN ANTONIO', 'SCALA', 'TUMBACO', 'PIFO', 'QUITO', 'CUMBAYA', 'UIO'],
+  'Durán': ['DURAN'], 'Daule': ['DAULE'], 'Balzar': ['BALZAR'], 'Santa Lucía': ['SANTA LUCIA'], 'Naranjal': ['NARANJAL'], 'El Empalme': ['EL EMPALME', 'EMPALME'],
+  'Naranjito': ['NARANJITO'], 'Milagro': ['MILAGRO'], 'Playas': ['PLAYAS'], 'La Troncal': ['LA TRONCAL', 'TRONCAL'], 'La Libertad': ['LA LIBERTAD'], 'Salinas': ['SALINAS'],
+  'Babahoyo': ['BABAHOYO'], 'Quevedo': ['QUEVEDO'], 'Vinces': ['VINCES'], 'Ventanas': ['VENTANAS'], 'Chone': ['CHONE'], 'Calceta': ['CALCETA'], 'San Vicente': ['SAN VICENTE'],
+  'Manta': ['MANTA', 'MALL DEL PACIFICO', 'CALLE 13'], 'Jipijapa': ['JIPIJAPA'], 'Portoviejo': ['PORTOVIEJO'], 'Santa Ana': ['SANTA ANA'], 'Pedernales': ['PEDERNALES'],
+  'El Carmen': ['EL CARMEN'], 'Rocafuerte': ['ROCAFUERTE'], 'La Maná': ['LA MANA'], 'Cuenca': ['CUENCA', 'EL ARENAL'], 'Loja': ['LOJA'], 'Machala': ['MACHALA'],
+  'Pasaje': ['PASAJE'], 'Santa Rosa': ['SANTA ROSA'], 'Piñas': ['PINAS'], 'Ambato': ['AMBATO'], 'Guaranda': ['GUARANDA'], 'Latacunga': ['LATACUNGA'], 'Riobamba': ['RIOBAMBA'],
+  'Santo Domingo': ['SANTO DOMINGO', 'BOMBOLI'], 'La Concordia': ['LA CONCORDIA', 'CONCORDIA'], 'Quinindé': ['QUININDE'], 'Esmeraldas': ['ESMERALDAS'], 'Cayambe': ['CAYAMBE'],
+  'El Quinche': ['EL QUINCHE', 'QUINCHE'], 'Ibarra': ['IBARRA'], 'Otavalo': ['OTAVALO'], 'Lago Agrio': ['LAGO AGRIO', 'NUEVA LOJA'], 'El Coca': ['EL COCA', 'COCA', 'ORELLANA'],
+  'Machachi': ['MACHACHI'], 'Sangolquí': ['SANGOLQUI'],
+}).flatMap(([c, ps]) => ps.map(p => [p, c])).sort((a, b) => b[0].length - a[0].length).map(([p, c]) => [new RegExp('(^|\\s)' + p + '(\\s|$|\\d)'), c]);
+const _ciudades = {};
+function ciudadDe(v) {
+  const a = v.agencia || '';
+  if (a in _ciudades) return _ciudades[a];
+  const t = ' ' + a.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return _ciudades[a] = (LUGAR_CIUDAD.find(([re]) => re.test(t)) || [, ''])[1];
+}
+const SIN_CIUDAD = 'Sin ciudad (oficiales e independientes)';
+
+/* ---- Mapa de Ecuador (contorno de world-atlas, se carga una sola vez) ---- */
+let MAPA_EC = null;
+const BB = {lon0: -81.15, lon1: -75.1, lat0: -5.05, lat1: 1.55};   // Ecuador continental
+function cargarMapa() {
+  return MAPA_EC ||= Promise.all([
+    window.topojson ? 0 : cargarScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js'),
+    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r => r.json()),
+  ]).then(([, topo]) => {
+    const fs = topojson.feature(topo, topo.objects.countries).features;
+    const k = 100, X = lon => (lon - BB.lon0) * k, Y = lat => (BB.lat1 - lat) * k;
+    const ruta = f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)
+      .filter(pol => pol[0].some(([lon]) => lon > -85))                                   // sin Galápagos
+      .map(pol => pol.map(r => 'M' + r.map(([lon, lat]) => X(lon).toFixed(1) + ',' + Y(lat).toFixed(1)).join('L') + 'Z').join('')).join('');
+    return {ec: ruta(fs.find(f => f.id === '218')), vecinos: fs.filter(f => ['170', '604'].includes(f.id)).map(ruta), w: (BB.lon1 - BB.lon0) * k, h: (BB.lat1 - BB.lat0) * k, X, Y};
+  }).catch(() => { MAPA_EC = null; return null; });
+}
+
+const MET_GEO_L = {
+  horas: ['Horas en live', a => a.min / 60, x => f1(x) + ' h'], lives: ['Lives', a => a.n, fmtN], act: ['Cuentas que hicieron live', a => a.act, fmtN],
+  hc: ['Horas por cuenta', a => a.cuentas ? a.min / 60 / a.cuentas : null, x => f1(x) + ' h'], vistas: ['Vistas', a => a.nVis ? a.vis : null, fmtN],
+};
+const MET_GEO_C = {
+  engagement: ['Engagement', a => a.V ? a.IE / a.V * 100 : null, x => f1(x) + '%'], vistas: ['Views', a => a.nV ? a.V : null, fmtN],
+  vp: ['Views por post', a => a.nV ? a.V / a.nV : null, fmtN], posts: ['Publicaciones', a => a.n, fmtN], seguidores: ['Seguidores', a => a.conSeg ? a.seg : null, fmtN],
+  cuentas: ['Cuentas', a => a.cuentas, fmtN],
+};
+[['geoL-met', MET_GEO_L, 'horas'], ['geoC-met', MET_GEO_C, 'engagement']].forEach(([id, M, def]) => {
+  $('#' + id).innerHTML = Object.entries(M).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join(''); $('#' + id).value = def; });
+
+/** Mapa + tabla por ciudad. tipo: 'L' (lives) o 'C' (contenido). */
+function porCiudad(tipo, cuentas, S, dias) {
+  const M = tipo === 'L' ? MET_GEO_L : MET_GEO_C, agg = tipo === 'L' ? aggLives : aggCont, [nomMet, f, fmt] = M[$('#geo' + tipo + '-met').value];
+  const grupos = {};
+  cuentas.forEach(v => { const c = ciudadDe(v) || SIN_CIUDAD; (grupos[c] ||= {propio: [], competencia: [], todas: []}); grupos[c][v.tipo === 'competencia' ? 'competencia' : 'propio'].push(v); grupos[c].todas.push(v); });
+  const filas = Object.entries(grupos).map(([c, g]) => {
+    const a = agg(g.todas, S), ap = agg(g.propio, S), ac = agg(g.competencia, S);
+    return {ciudad: c, prov: CIUDADES[c]?.[0] || '', ...a, val: f(a, dias), valP: g.propio.length ? f(ap, dias) : null, valC: g.competencia.length ? f(ac, dias) : null, nP: g.propio.length, nC: g.competencia.length};
+  });
+  const selC = FILT.ciudades;
+  // ---- tabla
+  const p = x => x == null || !isFinite(x) ? null : x;
+  const colsL = [
+    {k: 'cuentas', t: 'Cuentas', num: 1, h: r => `${r.cuentas} <span class="hint">(${r.nP} Galarmobil · ${r.nC} comp.)</span>`},
+    {k: 'act', t: 'Hicieron live', num: 1}, {k: 'n', t: 'Lives', num: 1}, {k: 'min', t: 'Horas', num: 1, h: r => fmtH(r.min)},
+    {k: 'hc', t: 'Horas por cuenta', num: 1, v: r => p(r.min / r.cuentas), h: r => fmtH(r.min / (r.cuentas || 1))},
+    {k: 'vis', t: 'Vistas', num: 1, v: r => r.nVis ? r.vis : null, h: r => r.nVis ? fmtN(r.vis) : '—'}];
+  const colsC = [
+    {k: 'cuentas', t: 'Cuentas', num: 1, h: r => `${r.cuentas} <span class="hint">(${r.nP} Galarmobil · ${r.nC} comp.)</span>`},
+    {k: 'seg', t: 'Seguidores', num: 1, v: r => r.conSeg ? r.seg : null, h: r => r.conSeg ? fmtN(r.seg) : '—'}, {k: 'n', t: 'Posts', num: 1},
+    {k: 'V', t: 'Views', num: 1, v: r => r.nV ? r.V : null, h: r => r.nV ? fmtN(r.V) : '—'}, {k: 'vp', t: 'Views / post', num: 1, v: r => p(r.V / r.nV), h: r => r.nV ? fmtN(r.V / r.nV) : '—'},
+    {k: 'er', t: 'Engagement', num: 1, v: r => p(r.IE / r.V), h: r => `<b>${r.V ? pct(r.IE / r.V) : '—'}</b>`}];
+  tabla($('#geo' + tipo + '-t'), 'geo' + tipo, [
+    {k: 'ciudad', t: 'Ciudad', v: r => r.ciudad === SIN_CIUDAD ? '~' : r.ciudad, h: r => r.ciudad === SIN_CIUDAD ? `<span class="hint">${r.ciudad}</span>` : `<b>${esc(r.ciudad)}</b>`},
+    {k: 'prov', t: 'Provincia'},
+    {k: 'val', t: nomMet, num: 1, h: r => `<b>${r.val == null ? '—' : fmt(r.val)}</b>`},
+    ...(tipo === 'L' ? colsL : colsC).filter(c => !(c.k === 'er' && nomMet === 'Engagement') && !(c.k === 'min' && nomMet === 'Horas en live')),
+  ], filas.filter(r => r.ciudad !== SIN_CIUDAD), {orden: {k: 'val', dir: -1}, pie: filas.filter(r => r.ciudad === SIN_CIUDAD), fila: r => r.ciudad === SIN_CIUDAD ? '' : `class="click${selC.has(r.ciudad) ? ' sel' : ''}" data-ciudad="${esc(r.ciudad)}"`, clase: 'geo-t', vacio: 'Sin cuentas con estos filtros.'});
+  // ---- mapa
+  const caja = $('#geo' + tipo + '-mapa');
+  cargarMapa().then(m => {
+    if (!caja.isConnected) return;
+    const k = 100, X = m ? m.X : lon => (lon - BB.lon0) * k, Y = m ? m.Y : lat => (BB.lat1 - lat) * k, W = (BB.lon1 - BB.lon0) * k, H = (BB.lat1 - BB.lat0) * k;
+    const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
+    const us = col('--us') || '#14b8c4', them = col('--them') || '#8b5cf6', ink = col('--ink'), mute = col('--mute'), line = col('--line'), soft = col('--soft');
+    const conMapa = filas.filter(r => CIUDADES[r.ciudad]);
+    const max = Math.max(1e-9, ...conMapa.flatMap(r => [r.valP, r.valC]).filter(x => x != null && x > 0));
+    const R = x => x == null || x <= 0 ? 0 : 3.5 + 26 * Math.sqrt(x / max);
+    const top = new Set(conMapa.slice().sort((a, b) => (b.val || 0) - (a.val || 0)).slice(0, 9).map(r => r.ciudad));
+    const burbujas = conMapa.sort((a, b) => Math.max(R(b.valP), R(b.valC)) - Math.max(R(a.valP), R(a.valC))).map(r => {
+      const [, lat, lon] = CIUDADES[r.ciudad], x = X(lon), y = Y(lat), rp = R(r.valP), rc = R(r.valC), elegida = selC.has(r.ciudad), apagada = selC.size && !elegida;
+      const tip = `${r.ciudad} (${r.prov}) · ${nomMet}: ${r.val == null ? '—' : fmt(r.val)}` + (r.nP ? ` · Galarmobil ${r.valP == null ? '—' : fmt(r.valP)}` : '') + (r.nC ? ` · competencia ${r.valC == null ? '—' : fmt(r.valC)}` : '') + ` · ${r.cuentas} cuentas`;
+      return `<g class="geo-b" data-ciudad="${esc(r.ciudad)}" opacity="${apagada ? .3 : 1}"><title>${esc(tip)}</title>
+        ${rc ? `<circle cx="${x + (rp ? rc * .35 : 0)}" cy="${y}" r="${rc}" fill="${them}" fill-opacity=".38" stroke="${them}" stroke-width="${elegida ? 3 : 1.4}"/>` : ''}
+        ${rp ? `<circle cx="${x - (rc ? rp * .35 : 0)}" cy="${y}" r="${rp}" fill="${us}" fill-opacity=".45" stroke="${us}" stroke-width="${elegida ? 3 : 1.4}"/>` : ''}
+        ${!rp && !rc ? `<circle cx="${x}" cy="${y}" r="2.5" fill="${mute}"/>` : ''}
+        ${top.has(r.ciudad) || elegida ? `<text x="${x + Math.max(rp, rc) * .7 + 4}" y="${y + 4}" font-size="13" font-weight="700" fill="${ink}" stroke="${css.getPropertyValue('--card').trim()}" stroke-width="3" paint-order="stroke">${esc(r.ciudad)}</text>` : ''}</g>`;
+    }).join('');
+    caja.innerHTML = `<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa de Ecuador por ciudad" font-family="Helvetica, Arial, sans-serif">
+      <rect width="100%" height="100%" fill="${soft}" opacity=".35"/>
+      ${m ? m.vecinos.map(d => `<path d="${d}" fill="${line}" opacity=".35"/>`).join('') + `<path d="${m.ec}" fill="${css.getPropertyValue('--card').trim()}" stroke="${mute}" stroke-width="1.2"/>` : ''}
+      ${burbujas}
+      <g font-size="12" fill="${mute}"><circle cx="18" cy="${H - 34}" r="7" fill="${us}" fill-opacity=".45" stroke="${us}"/><text x="31" y="${H - 30}">Galarmobil</text>
+      <circle cx="18" cy="${H - 14}" r="7" fill="${them}" fill-opacity=".38" stroke="${them}"/><text x="31" y="${H - 10}">Competencia</text>
+      <text x="${W - 10}" y="${H - 10}" text-anchor="end">Tamaño = ${esc(nomMet.toLowerCase())}</text></g></svg>`;
+  });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-ciudad]'); if (!el || e.target.closest('a')) return;
+  const c = el.dataset.ciudad;            // clic = agrega o quita esa ciudad del filtro
+  FILT.ciudades.has(c) ? FILT.ciudades.delete(c) : FILT.ciudades.add(c);
+  alFiltrar();
+});
+
+/* ---------- Descargas: PDF (con el mismo estilo oscuro de la página) o Excel, de un recuadro o de toda la hoja ----------
+   El PDF se dibuja con vectores: textos, números, barras y líneas quedan nítidos y se pueden seleccionar y copiar.
+   Solo las portadas del top 5 y el mapa van como imagen. */
+let EXPORTANDO = false, LIBS_PDF = null, LIB_XLSX = null;
+const cargarScript = src => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+const cargarPDF = () => LIBS_PDF ||= cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  .then(() => cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'))
+  .catch(e => { LIBS_PDF = null; throw e; });
+const cargarXLSX = () => LIB_XLSX ||= cargarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').catch(e => { LIB_XLSX = null; throw e; });
+function tituloDe(card) { const h = card.querySelector('h2'); return h ? [...h.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').trim() : ''; }
+const nombreHoja = () => ({resumen: 'Lives', comp: 'Nosotros vs Competencia', enc: 'Encuesta', cont: rolCont() === 'oficial' ? 'Contenido oficiales' : 'Contenido vendedores'})[paginaActual()];
+const nombreArchivo = t => 'GalarRadar - ' + t.replace(/·/g, '-').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+
+// Helvetica del PDF solo trae caracteres latinos: se quitan emojis y símbolos que no puede mostrar
+const WINANSI = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+const txt = x => String(x ?? '').replace(/▲/g, '+').replace(/▼/g, '-').replace(/[›»]/g, '>').replace(/[✓✔]/g, '').replace(/⚠/g, '!')
+  .split('').filter(c => c.charCodeAt(0) < 256 || WINANSI.includes(c)).join('').replace(/\s+/g, ' ').trim();
+function rgba(c) {
+  c = String(c || '#000').trim();
+  let m = c.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
+  if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255, m[2] ? parseInt(m[2], 16) / 255 : 1]; }
+  m = c.match(/rgba?\(([^)]+)\)/);
+  if (m) { const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; }
+  return [0, 0, 0, 1];
+}
+// Paleta del PDF = la de la página en modo oscuro
+const T = {bg: [11, 15, 23], card: [18, 24, 38], ink: [229, 231, 235], mute: [148, 163, 184], line: [34, 43, 58], grid: [30, 38, 54],
+  us: [20, 184, 196], them: [167, 139, 250], ok: [74, 222, 128], err: [248, 113, 113], acento: [254, 44, 85], vacio: [26, 33, 48]};
+const sobreFondo = c => { const [r, g, b, a] = rgba(c); return [r, g, b].map((x, i) => Math.round(x * a + T.card[i] * (1 - a))); };
+
+/** Filtros aplicados (panel izquierdo + selección en gráficos/tablas), para escribirlos en el PDF y el Excel. */
+function textoFiltros() {
+  const p = paginaActual(), f = [], sel = id => $('#' + id).selectedOptions[0]?.textContent;
+  if (p !== 'comp' && $('#tipo').value) f.push('Grupo: ' + sel('tipo'));
+  if ($('#red').value) f.push('Red: ' + sel('red'));
+  if (p === 'cont') f.push('Tipo de cuenta: ' + (rolCont() === 'oficial' ? 'cuentas oficiales' : 'vendedores'));
+  else if ($('#rol').value) f.push('Tipo de cuenta: ' + sel('rol'));
+  if (FILT.cadenas.size) {
+    const partes = [];
+    Object.entries(GRUPOS_CAD).forEach(([g, cs]) => { const el = [...cs].filter(c => FILT.cadenas.has(c)).sort();
+      if (el.length && el.length === cs.size) partes.push('toda ' + g); else partes.push(...el); });
+    if (!(partes.length === Object.keys(GRUPOS_CAD).length && partes.every(x => x.startsWith('toda ')))) f.push('Cadenas: ' + partes.join(', '));
+  }
+  if (FILT.ciudades.size) f.push((FILT.ciudades.size > 1 ? 'Ciudades: ' : 'Ciudad: ') + [...FILT.ciudades].sort().join(', '));
+  if (FILT.agencias.size) f.push((FILT.agencias.size > 1 ? 'Agencias: ' : 'Agencia: ') + [...FILT.agencias].sort().join(', '));
+  if ($('#buscar').value.trim()) f.push('Búsqueda: "' + $('#buscar').value.trim() + '"');
+  if (SEL) f.push('Selección: ' + [...SEL.etq.values()].join(', '));
+  return 'Filtros: ' + (f.length ? f.join(' · ') : 'ninguno (todas las cuentas)');
+}
+
+/* ======================= PDF ======================= */
+/** Documento con cursor. formato: 'a4' (vertical) o [ancho, alto] en puntos. medir=true no dibuja imágenes (solo mide). */
+function hojaPDF(titulo, formato, medir = false) {
+  const pdf = new window.jspdf.jsPDF({orientation: Array.isArray(formato) && formato[0] > formato[1] ? 'landscape' : 'portrait', unit: 'pt', format: formato});
+  const L = {pdf, titulo, medir, M: 26, W: pdf.internal.pageSize.getWidth(), H: pdf.internal.pageSize.getHeight(), y: 0, pag: 0, enCard: false};
+  L.ancho = L.W - 2 * L.M; L.x = L.M; L.w = L.ancho;
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); L.filtros = pdf.splitTextToSize(txt(textoFiltros()), L.ancho);
+  L.cab = 46 + L.filtros.length * 10;
+  L.nueva = () => { if (L.pag++) pdf.addPage(); fondoPagina(L); L.y = L.M + L.cab + 12; };
+  L.espacio = h => { if (L.y + h > L.H - L.M) L.nueva(); };
+  L.nueva();
+  return L;
+}
+function fondoPagina(L) {
+  const pdf = L.pdf;
+  pdf.setFillColor(...T.bg); pdf.rect(0, 0, L.W, L.H, 'F');
+  // cabecera como la de la página: logo "S" + GalarRadar + hoja
+  pdf.setFillColor(16, 185, 129); pdf.roundedRect(L.M, L.M, 22, 22, 5, 5, 'F');
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(13); pdf.setTextColor(255); pdf.text('S', L.M + 11, L.M + 15.5, {align: 'center'});
+  pdf.setTextColor(...T.ink); pdf.setFontSize(14); pdf.text('GalarRadar', L.M + 30, L.M + 11);
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(...T.mute); pdf.text(txt(L.titulo), L.M + 30, L.M + 22);
+  pdf.setFontSize(8); pdf.text(txt('Periodo: ' + textoPeriodo() + '  ·  generado ' + new Date().toLocaleString('es-EC')), L.M, L.M + 38);
+  pdf.setTextColor(...T.us); pdf.text(L.filtros, L.M, L.M + 49);
+  pdf.setTextColor(...T.mute); pdf.text(String(L.pag), L.W - L.M, L.H - 12, {align: 'right'});
+  if (L.enCard) { pdf.setFillColor(...T.card); pdf.setDrawColor(...T.line); pdf.setLineWidth(.8); pdf.roundedRect(L.M, L.M + L.cab + 6, L.ancho, L.H - L.M - (L.M + L.cab + 6) - 4, 9, 9, 'FD'); }
+}
+function tituloBloque(L, titulo, sub) {
+  const pdf = L.pdf;
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(11); pdf.setTextColor(...T.ink); pdf.text(txt(titulo), L.x, L.y + 4);
+  if (sub) {
+    const w = pdf.getTextWidth(txt(titulo)); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(...T.mute);
+    const t = pdf.splitTextToSize(txt(sub), Math.max(120, L.w - w - 10)); pdf.text(t[0], L.x + w + 8, L.y + 4);
+  }
+  L.y += 18;
+}
+const ticksBonitos = (min, max, n = 5) => {
+  if (max === min) max = min + 1;
+  const paso0 = (max - min) / n, mag = Math.pow(10, Math.floor(Math.log10(paso0))), r = paso0 / mag;
+  const paso = (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * mag, ini = Math.floor(min / paso) * paso, t = [];
+  for (let v = ini; v <= max + paso * .001; v += paso) t.push(+v.toPrecision(12));
+  if (t[t.length - 1] < max) t.push(t[t.length - 1] + paso);
+  return t;
+};
+
+function pdfBarras(L, e) {
+  const pdf = L.pdf, fila = 18, izq = 120, der = 64;
+  const vals = e.filas.map(f => f.val), ticks = ticksBonitos(Math.min(0, ...vals), Math.max(0, ...vals)), lo = ticks[0], hi = ticks[ticks.length - 1];
+  const x0 = L.x + izq, ancho = L.w - izq - der, X = v => x0 + (v - lo) / (hi - lo) * ancho;
+  let i = 0;
+  while (i < e.filas.length) {
+    let caben = Math.floor((L.H - L.M - 22 - L.y) / fila);
+    if (caben < 2) { L.nueva(); caben = Math.floor((L.H - L.M - 22 - L.y) / fila); }
+    const tramo = e.filas.slice(i, i + caben), y0 = L.y, y1 = L.y + tramo.length * fila;
+    // primero la cuadrícula (queda detrás de las barras)
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7);
+    ticks.forEach(t => { pdf.setDrawColor(...T.grid); pdf.setLineWidth(.5); pdf.line(X(t), y0 - 2, X(t), y1); pdf.setTextColor(...T.mute); pdf.text(txt(e.fmt(t)), X(t), y1 + 10, {align: 'center'}); });
+    tramo.forEach(f => {
+      const y = L.y, cy = y + fila / 2;
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(...T.ink);
+      pdf.text(txt(f.etq), x0 - 7, cy + 2.8, {align: 'right'});
+      const a = X(Math.min(0, f.val)), b = X(Math.max(0, f.val));
+      pdf.setFillColor(...sobreFondo(f.color)); pdf.setDrawColor(...sobreFondo(f.borde)); pdf.setLineWidth(f.comp ? 1 : 0);
+      pdf.roundedRect(a, y + 3.5, Math.max(1, b - a), fila - 7, 2.5, 2.5, f.comp ? 'FD' : 'F');
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(...T.ink);
+      pdf.text(txt(e.fmt(f.val)), b + 5, cy + 2.6);
+      L.y += fila;
+    });
+    i += tramo.length;
+    if (i < e.filas.length) L.nueva();
+  }
+  L.y += 18;
+  pdf.setFontSize(7); pdf.setTextColor(...T.mute); pdf.text(txt('Barras con borde = competencia · ' + e.nombre), L.x, L.y); L.y += 8;
+}
+
+function pdfLineas(L, e) {
+  const pdf = L.pdf, alto = 190;
+  L.espacio(alto + 40);
+  const izq = 54, x0 = L.x + izq, ancho = L.w - izq - 6, y1 = L.y + alto;
+  const todos = e.series.flatMap(s => s.data).filter(v => v != null && isFinite(v));
+  const ticks = ticksBonitos(Math.min(0, ...todos), Math.max(1e-9, ...todos)), lo = ticks[0], hi = ticks[ticks.length - 1];
+  const n = e.etq.length, X = i => n === 1 ? x0 + ancho / 2 : x0 + i / (n - 1) * ancho, Y = v => y1 - (v - lo) / (hi - lo) * alto;
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7);
+  ticks.forEach(t => { pdf.setDrawColor(...T.grid); pdf.setLineWidth(.5); pdf.line(x0, Y(t), x0 + ancho, Y(t)); pdf.setTextColor(...T.mute); pdf.text(txt(e.fmt(t)), x0 - 6, Y(t) + 2.4, {align: 'right'}); });
+  const salto = Math.max(1, Math.ceil(n / 12));
+  e.etq.forEach((t, i) => { if (i % salto === 0 || i === n - 1) pdf.text(txt(t), X(i), y1 + 11, {align: 'center'}); });
+  e.series.forEach(s => {
+    const c = sobreFondo(s.color.length === 9 ? s.color.slice(0, 7) + (parseInt(s.color.slice(7), 16) < 128 ? '66' : 'ff') : s.color);
+    pdf.setDrawColor(...c); pdf.setLineWidth(Math.min(2.4, (s.ancho || 2) * .75)); pdf.setLineDashPattern(s.dash ? [4, 3] : [], 0);
+    let prev = null;
+    s.data.forEach((v, i) => {
+      if (v == null || !isFinite(v)) { prev = null; return; }
+      const p = [X(i), Y(v)];
+      if (prev) pdf.line(prev[0], prev[1], p[0], p[1]);
+      if (n <= 31) { pdf.setFillColor(...c); pdf.circle(p[0], p[1], 1.5, 'F'); }
+      prev = p;
+    });
+  });
+  pdf.setLineDashPattern([], 0);
+  L.y = y1 + 24;
+  let x = L.x; pdf.setFontSize(7.5);
+  e.series.forEach(s => {
+    const t = txt(s.label), w = pdf.getTextWidth(t) + 22;
+    if (x + w > L.x + L.w) { x = L.x; L.y += 12; }
+    pdf.setFillColor(...sobreFondo(s.color.slice(0, 7))); pdf.roundedRect(x, L.y - 6.5, 8, 7, 1.5, 1.5, 'F');
+    pdf.setTextColor(...T.ink); pdf.text(t, x + 11, L.y); x += w;
+  });
+  L.y += 10;
+}
+
+function textoCelda(td) {
+  const c = td.cloneNode(true);
+  c.querySelectorAll('.ck,.bar,.no-pdf,a.ver,.eliminar,.red,.o,.pill').forEach(x => x.remove());
+  const partes = [], w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) partes.push(w.currentNode.textContent);
+  return txt(partes.join(' '));
+}
+function pdfTabla(L, tabla) {
+  const head = [...tabla.querySelectorAll('thead tr')].map(tr => [...tr.cells].map(th => textoCelda(th)));
+  const numCols = [...(tabla.querySelector('thead tr')?.cells || [])].map(th => th.classList.contains('num'));
+  const filaA = tr => [...tr.cells].map((td, i) => {
+    const st = {}, cl = td.classList, punto = td.querySelector('.pm'), pill = td.querySelector('.pill');
+    if (cl.contains('num')) st.halign = 'right';
+    if (cl.contains('us')) st.textColor = T.us; if (cl.contains('them')) st.textColor = T.them;
+    if (cl.contains('gana') || td.querySelector('b')) st.fontStyle = 'bold';
+    const e = td.querySelector('.err'), o = td.querySelector('.ok');
+    if (e && !o && textoCelda(e) === textoCelda(td)) st.textColor = T.err; else if (o && !e && textoCelda(o) === textoCelda(td)) st.textColor = T.ok;
+    const contenido = textoCelda(td) + (pill && i === 0 && /competencia|nosotros/i.test(pill.textContent) ? '' : '');
+    return {content: contenido, styles: st, colSpan: td.colSpan || 1, _punto: punto ? getComputedStyle(punto).backgroundColor : null,
+      _comp: !!(pill && /competencia/i.test(pill.textContent))};
+  });
+  const body = [...tabla.querySelectorAll('tbody tr')].map(filaA);
+  const foot = [...tabla.querySelectorAll('tfoot tr')].map(filaA);
+  const cols = numCols.length, fs = cols > 11 ? 6.6 : cols > 7 ? 7.4 : 8.2;
+  L.pdf.autoTable({
+    head, body, foot, startY: L.y, margin: {left: L.x, right: L.W - L.x - L.w, top: L.M + L.cab + 20, bottom: L.M + 6}, theme: 'plain',
+    styles: {font: 'helvetica', fontSize: fs, cellPadding: {top: 4, bottom: 4, left: 4, right: 4}, textColor: T.ink, overflow: 'linebreak', lineColor: T.line, lineWidth: {bottom: .6}},
+    headStyles: {fontStyle: 'bold', textColor: T.mute, fontSize: fs - .6, lineWidth: {bottom: .9}},
+    footStyles: {fontStyle: 'bold', textColor: T.ink, lineWidth: {top: 1}, lineColor: T.line},
+    columnStyles: Object.fromEntries(numCols.map((n, i) => [i, n ? {halign: 'right'} : {}])),
+    didParseCell: d => {
+      if (d.section === 'head' && numCols[d.column.index]) d.cell.styles.halign = 'right';
+      if (d.cell.raw?._punto) d.cell.styles.cellPadding = {top: 4, bottom: 4, left: 13, right: 4};
+      if (d.cell.raw?._comp && d.column.index === 0) d.cell.styles.textColor = T.them;
+    },
+    didDrawCell: d => { const c = d.cell.raw?._punto; if (c) { L.pdf.setFillColor(...sobreFondo(c)); L.pdf.circle(d.cell.x + 6.5, d.cell.y + d.cell.height / 2, 2.6, 'F'); } },
+    willDrawPage: () => { const np = L.pdf.internal.getCurrentPageInfo().pageNumber; if (np > L.pag) { L.pag = np; fondoPagina(L); } },
+  });
+  L.y = L.pdf.lastAutoTable.finalY + 12;
+}
+
+function pdfCalor(L, heat) {
+  const pdf = L.pdf, celdas = [...heat.children], ncol = getComputedStyle(heat).gridTemplateColumns.split(' ').length;
+  const filas = Math.ceil(celdas.length / ncol), etqW = 30, cw = (L.w - etqW) / (ncol - 1), ch = Math.min(16, cw * .9);
+  L.espacio(filas * ch + 10);
+  celdas.forEach((c, i) => {
+    const f = Math.floor(i / ncol), k = i % ncol, x = k === 0 ? L.x : L.x + etqW + (k - 1) * cw, y = L.y + f * ch;
+    if (c.classList.contains('c')) {
+      const bg = getComputedStyle(c).backgroundColor, a = rgba(bg)[3];
+      pdf.setFillColor(...(a > 0.01 ? sobreFondo(bg) : T.vacio)); pdf.roundedRect(x + .7, y + .7, cw - 1.4, ch - 1.4, 1.5, 1.5, 'F');
+    } else if (c.textContent.trim()) {
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.5); pdf.setTextColor(...T.mute);
+      pdf.text(txt(c.textContent), k === 0 ? x : x + cw / 2, y + ch / 2 + 2.2, {align: k === 0 ? 'left' : 'center'});
+    }
+  });
+  L.y += filas * ch + 12;
+}
+function pdfLineasTexto(L, filas, tam = 8) {
+  const pdf = L.pdf;
+  filas.forEach(([fuerte, normal]) => {
+    const t = pdf.splitTextToSize(txt((fuerte ? fuerte + '  ' : '') + (normal || '')), L.w);
+    L.espacio(t.length * (tam + 3) + 2);
+    pdf.setFontSize(tam); pdf.setTextColor(...T.ink); pdf.setFont('helvetica', 'normal');
+    if (fuerte && t.length === 1) {
+      pdf.setFont('helvetica', 'bold'); pdf.text(txt(fuerte), L.x, L.y);
+      const w = pdf.getTextWidth(txt(fuerte) + '  '); pdf.setFont('helvetica', 'normal'); pdf.setTextColor(...T.mute); pdf.text(txt(normal || ''), L.x + w, L.y);
+    } else pdf.text(t, L.x, L.y);
+    L.y += t.length * (tam + 3) + 2;
+  });
+  L.y += 6;
+}
+function pdfInsights(L, el) {
+  const h = el.querySelector('h3'); if (!h) return;
+  L.y += 4; tituloBloque(L, h.childNodes[0]?.textContent || '', h.querySelector('small')?.textContent || '');
+  pdfLineasTexto(L, [...el.querySelectorAll('.ins')].map(i => [i.querySelector('.obj')?.textContent + ':', [i.querySelector('.cuando')?.textContent, i.querySelector('.dato')?.textContent].filter(Boolean).join(' · ')]));
+}
+function pdfKpis(L, el) {
+  const pdf = L.pdf, kp = [...el.querySelectorAll('.kpi')], porFila = 3, gap = 10, w = (L.w - gap * (porFila - 1)) / porFila, h = 58;
+  kp.forEach((k, i) => {
+    const col = i % porFila; if (col === 0) L.espacio(h + gap);
+    const x = L.x + col * (w + gap), y = L.y, caliente = k.classList.contains('hot');
+    pdf.setFillColor(...T.card); pdf.setDrawColor(...T.line); pdf.setLineWidth(.8); pdf.roundedRect(x, y, w, h, 9, 9, 'FD');
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(...T.mute); pdf.text(txt(k.querySelector('.l')?.textContent), x + 11, y + 15);
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(17); pdf.setTextColor(...(caliente ? T.acento : T.ink)); pdf.text(txt(k.querySelector('.v')?.textContent), x + 11, y + 37);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(...T.mute); pdf.text(pdf.splitTextToSize(txt(k.querySelector('.s')?.textContent), w - 20)[0] || '', x + 11, y + 50);
+    if (col === porFila - 1 || i === kp.length - 1) L.y += h + gap;
+  });
+  L.y += 4;
+}
+async function aDataURL(img0) {
+  if (!img0?.src) return null;
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+  const ok = await new Promise(r => { img.onload = () => r(true); img.onerror = () => r(false); img.src = img0.src; setTimeout(() => r(false), 8000); });
+  if (!ok || !img.naturalWidth) return null;
+  try { const c = document.createElement('canvas'); c.width = Math.min(540, img.naturalWidth); c.height = Math.round(c.width * img.naturalHeight / img.naturalWidth);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .9); } catch (e) { return null; }
+}
+async function pdfTop5(L, el) {
+  const pdf = L.pdf, items = [...el.querySelectorAll('.t5')], gap = 9, w = (L.w - gap * 4) / 5, hImg = w * 16 / 9, h = hImg + 80;
+  if (!items.length) return;
+  L.espacio(h);
+  for (const [i, a] of items.entries()) {
+    const x = L.x + i * (w + gap), y = L.y;
+    pdf.setFillColor(...T.bg); pdf.setDrawColor(...T.line); pdf.setLineWidth(.8); pdf.roundedRect(x, y, w, h - 4, 8, 8, 'FD');
+    const dato = L.medir ? null : await aDataURL(a.querySelector('img') || {src: a.querySelector('[data-src]')?.dataset.src});
+    if (dato) pdf.addImage(dato, 'JPEG', x + .5, y + .5, w - 1, hImg, undefined, 'FAST');
+    else { pdf.setFillColor(...T.vacio); pdf.rect(x + .5, y + .5, w - 1, hImg, 'F'); pdf.setFontSize(7); pdf.setTextColor(...T.mute); pdf.text('Sin portada', x + w / 2, y + hImg / 2, {align: 'center'}); }
+    pdf.setFillColor(0, 0, 0); pdf.roundedRect(x + 5, y + 5, 20, 13, 3, 3, 'F'); pdf.setTextColor(255); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.5); pdf.text('#' + (i + 1), x + 15, y + 13.8, {align: 'center'});
+    pdf.setFillColor(0, 0, 0); pdf.roundedRect(x + 5, y + hImg - 18, w - 10, 13, 3, 3, 'F'); pdf.setTextColor(255); pdf.setFontSize(7.2); pdf.text(txt(a.querySelector('.t5-v')?.textContent), x + 9, y + hImg - 9.2);
+    let ty = y + hImg + 12;
+    pdf.setTextColor(...T.ink); pdf.setFontSize(7.8); pdf.text(pdf.splitTextToSize(txt(a.querySelector('.t5-b b')?.textContent), w - 10)[0], x + 6, ty);
+    pdf.setFont('helvetica', 'normal'); pdf.setTextColor(...T.mute); pdf.setFontSize(7); ty += 9; pdf.text(pdf.splitTextToSize(txt(a.querySelector('.t5-b .hint')?.textContent), w - 10)[0] || '', x + 6, ty); ty += 10;
+    pdf.setTextColor(...T.ink); pdf.setFontSize(6.8);
+    const d = pdf.splitTextToSize(txt(a.querySelector('.t5-b .d')?.textContent), w - 12).slice(0, 3); pdf.text(d, x + 6, ty); ty += d.length * 8.5 + 3;
+    pdf.setTextColor(...T.mute); pdf.text(pdf.splitTextToSize(txt(a.querySelector('.t5-b .m')?.textContent), w - 12).slice(0, 2), x + 6, ty);
+    pdf.link(x, y, w, hImg, {url: a.href});
+  }
+  L.y += h + 4;
+}
+async function pdfMapa(L, el) {
+  const svg = el.querySelector('svg'); if (!svg) return;
+  const vb = svg.viewBox.baseVal, w = Math.min(L.w, 330), h = w * vb.height / vb.width;
+  L.espacio(h + 10);
+  if (!L.medir) {
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'}));
+    const img = new Image(); await new Promise(r => { img.onload = r; img.onerror = r; img.src = url; });
+    const c = document.createElement('canvas'); c.width = vb.width * 3; c.height = vb.height * 3;
+    const cx = c.getContext('2d'); cx.fillStyle = 'rgb(' + T.card.join(',') + ')'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    L.pdf.addImage(c.toDataURL('image/png'), 'PNG', L.x + (L.w - w) / 2, L.y, w, h);
+  }
+  L.y += h + 12;
+}
+
+/** Contenido de un recuadro (sin el fondo de la tarjeta). */
+async function contenidoRecuadro(L, card) {
+  const vh = card.querySelector(':scope > .vh'), h2 = card.querySelector(':scope > h2, :scope > .vh h2');
+  if (h2) {
+    const metr = [...(vh?.querySelectorAll('.vctl select') || [])].map(s => s.selectedOptions[0]?.textContent).filter(Boolean);
+    const nivel = vh?.querySelector('.nivel')?.textContent;
+    tituloBloque(L, tituloDe(card), [h2.querySelector('small')?.textContent, ...metr, nivel ? 'nivel: ' + nivel : ''].filter(Boolean).join(' · '));
+  }
+  const piezas = [...card.querySelectorAll('.mapa, canvas, table, .heat, .top5, .insights, .live-list, .vsx, .dk')]
+    .filter(el => !el.parentElement.closest('table, .top5, .insights, .live-list, .vsx'));
+  for (const el of piezas) {
+    if (el.classList.contains('mapa')) await pdfMapa(L, el);
+    else if (el.tagName === 'CANVAS') { const g = GRAF[el.id]?._exp; if (!g) continue; g.tipo === 'barras' ? pdfBarras(L, g) : pdfLineas(L, g); }
+    else if (el.tagName === 'TABLE') pdfTabla(L, el);
+    else if (el.classList.contains('heat')) pdfCalor(L, el);
+    else if (el.classList.contains('top5')) await pdfTop5(L, el);
+    else if (el.classList.contains('insights')) pdfInsights(L, el);
+    else if (el.classList.contains('vsx')) pdfLineasTexto(L, [...el.querySelectorAll('.vsx-sel')].map(b => [b.querySelector('b').textContent + ':', [...b.querySelectorAll('select')].map(s => s.selectedOptions[0]?.textContent).join(' · ')]));
+    else if (el.classList.contains('live-list')) pdfLineasTexto(L, el.querySelector('.empty') ? [['', el.textContent]] : [...el.querySelectorAll('.live-item')].map(a => [a.querySelector('.n')?.textContent, a.querySelector('.m')?.textContent + ' · ' + a.querySelector('.t')?.textContent]));
+    else if (el.classList.contains('dk')) pdfLineasTexto(L, [...el.children].map(d => ['', d.textContent]));
+  }
+}
+const PAD = 14;
+/** Alto que ocupa un recuadro (se dibuja en un documento de prueba muy alto). */
+async function medirRecuadro(card, ancho) {
+  const P = hojaPDF('', [ancho + 52, 20000], true); P.x = P.M + PAD; P.w = P.ancho - 2 * PAD;
+  const y0 = P.y; P.y += PAD; await contenidoRecuadro(P, card); return P.y - y0 + PAD - 6;
+}
+/** Tarjeta con el mismo fondo y borde que en la página, y su contenido adentro. */
+async function pdfRecuadro(L, card) {
+  const h = await medirRecuadro(card, L.ancho), cuerpo = L.H - L.M - (L.M + L.cab + 12);
+  if (L.y + Math.min(h, 120) > L.H - L.M || (h <= cuerpo && L.y + h > L.H - L.M)) L.nueva();
+  const pdf = L.pdf, alto = Math.min(h, L.H - L.M - L.y - 4);
+  pdf.setFillColor(...T.card); pdf.setDrawColor(...T.line); pdf.setLineWidth(.8); pdf.roundedRect(L.M, L.y, L.ancho, alto, 9, 9, 'FD');
+  L.enCard = true; L.x = L.M + PAD; L.w = L.ancho - 2 * PAD; L.y += PAD;
+  await contenidoRecuadro(L, card);
+  L.enCard = false; L.x = L.M; L.w = L.ancho;
+  L.y += PAD + 6;
+}
+async function conTema(tema, fn) {
+  const antes = document.documentElement.dataset.theme;
+  EXPORTANDO = true; document.documentElement.dataset.theme = tema;
+  try { renderPagina(); await new Promise(r => setTimeout(r, 80)); return await fn(); }
+  finally { EXPORTANDO = false; if (antes) document.documentElement.dataset.theme = antes; else delete document.documentElement.dataset.theme; renderPagina(); }
+}
+async function conBoton(boton, fn) {
+  if (boton) { boton.disabled = true; boton.dataset.t = boton.textContent; boton.textContent = '…'; }
+  try { await fn(); }
+  catch (e) { console.error(e); alert('No se pudo generar la descarga. Revisa tu conexión e inténtalo otra vez.'); }
+  finally { if (boton?.dataset.t) { boton.disabled = false; boton.textContent = boton.dataset.t; delete boton.dataset.t; } }
+}
+/** PDF de un recuadro: una sola página del alto justo del contenido (sin espacio en blanco). */
+const pdfDeRecuadro = (card, boton) => conBoton(boton, async () => {
+  await cargarPDF();
+  await conTema('dark', async () => {
+    const titulo = nombreHoja() + ' · ' + tituloDe(card), ancho = 842 - 52;
+    const h = await medirRecuadro(card, ancho), cab = hojaPDF(titulo, [842, 400], true).cab;
+    const L = hojaPDF(titulo, [842, Math.max(300, 26 + cab + 12 + h + 6 + 30)]);
+    await pdfRecuadro(L, card);
+    L.pdf.save(nombreArchivo(titulo) + '.pdf');
+  });
+});
+const bloquesHoja = () => {
+  const sec = $('#p-' + paginaActual());
+  return [...sec.querySelectorAll(':scope > .card, :scope > .kpis, :scope > .grid2 > .card, :scope > .grid2b > .card, :scope > h2.seccion')]
+    .filter(x => x.offsetParent && !x.classList.contains('kpi') && !x.querySelector('.empty-cta') && !(x.querySelector('.vacio-g') && !x.querySelector('table')));
+};
+/** PDF de toda la hoja: páginas A4 con las tarjetas una debajo de otra. */
+const pdfDeHoja = boton => conBoton(boton, async () => {
+  await cargarPDF();
+  await conTema('dark', async () => {
+    const L = hojaPDF(nombreHoja(), 'a4');
+    for (const x of bloquesHoja()) {
+      if (x.classList.contains('kpis')) pdfKpis(L, x);
+      else if (x.tagName === 'H2') { L.espacio(90); L.pdf.setFont('helvetica', 'bold'); L.pdf.setFontSize(13); L.pdf.setTextColor(...T.ink); L.pdf.text(txt(x.textContent), L.M, L.y + 6); L.y += 22; }
+      else await pdfRecuadro(L, x);
+    }
+    L.pdf.save(nombreArchivo(nombreHoja()) + '.pdf');
+  });
+});
+
+/* ======================= Excel ======================= */
+/** "1.234" → 1234 · "3,6%" → 0.036 · "1,7 h" → 1.7 · el resto queda como texto. */
+function aValor(t) {
+  const s = String(t ?? '').trim();
+  const m = s.match(/^([+-]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?\s*(%|h|min)?$/);
+  if (!m) return {v: s};
+  const n = +(m[1] + m[2].replace(/\./g, '') + (m[3] ? '.' + m[3] : ''));
+  return m[4] === '%' ? {v: n / 100, z: '0.0%'} : {v: n, z: m[3] ? '#,##0.0' : '#,##0'};
+}
+function datosRecuadro(card) {
+  const filas = [];
+  card.querySelectorAll('.mapa, canvas, table, .heat, .top5, .insights, .live-list').forEach(el => {
+    if (el.parentElement.closest('table, .top5, .insights, .live-list')) return;
+    if (filas.length) filas.push([]);
+    if (el.tagName === 'CANVAS') {
+      const g = GRAF[el.id]?._exp; if (!g) return;
+      const pc = String(g.fmt(1)).includes('%'), val = x => x == null || !isFinite(x) ? '' : pc ? {v: x / 100, z: '0.0%'} : {v: x, z: Number.isInteger(x) ? '#,##0' : '#,##0.0'};
+      if (g.tipo === 'barras') { filas.push(['Cadena / empresa', 'Grupo', g.nombre, 'Cuentas']); g.filas.forEach(f => filas.push([f.etq, f.comp ? 'Competencia' : 'Galarmobil', val(f.val), f.n])); }
+      else { filas.push(['Periodo', ...g.series.map(s => s.label)]); g.etq.forEach((t, i) => filas.push([t, ...g.series.map(s => val(s.data[i]))])); }
+    } else if (el.tagName === 'TABLE') {
+      el.querySelectorAll('thead tr').forEach(tr => filas.push([...tr.cells].map(textoCelda)));
+      el.querySelectorAll('tbody tr, tfoot tr').forEach(tr => { if (tr.querySelector('td.empty')) return; filas.push([...tr.cells].map((td, i) => {
+        const t = textoCelda(td), pill = td.querySelector('.pill'); return i === 0 || !td.classList.contains('num') ? t + (pill && /competencia/i.test(pill.textContent) ? ' (competencia)' : '') : aValor(t); })); });
+    } else if (el.classList.contains('heat')) {
+      const celdas = [...el.children], ncol = getComputedStyle(el).gridTemplateColumns.split(' ').length;
+      const horas = celdas.slice(1, ncol).map((c, i) => i + ':00');
+      filas.push(['Día', ...horas]);
+      for (let f = 1; f * ncol < celdas.length; f++) {
+        const fila = celdas.slice(f * ncol, (f + 1) * ncol);
+        filas.push([fila[0].textContent, ...fila.slice(1).map(c => { const m = (c.title || '').match(/·\s*([\d.,]+)/); return m ? +m[1].replace(/\./g, '').replace(',', '.') : 0; })]);
+      }
+    } else if (el.classList.contains('top5')) {
+      filas.push(['#', 'Cuenta', 'Cadena', 'Métrica', 'Descripción', 'Detalle', 'Link']);
+      el.querySelectorAll('.t5').forEach((a, i) => filas.push([i + 1, a.querySelector('.t5-b b')?.textContent, a.querySelector('.t5-b .hint')?.textContent, a.querySelector('.t5-v')?.textContent,
+        a.querySelector('.t5-b .d')?.textContent, a.querySelector('.t5-b .m')?.textContent, a.href]));
+    } else if (el.classList.contains('insights')) {
+      filas.push([el.querySelector('h3')?.childNodes[0]?.textContent || 'Insights']);
+      el.querySelectorAll('.ins').forEach(i => filas.push([i.querySelector('.obj')?.textContent, i.querySelector('.cuando')?.textContent, i.querySelector('.dato')?.textContent || '']));
+    } else if (el.classList.contains('live-list')) {
+      filas.push(['Cuenta', 'Detalle', 'Tiempo']);
+      el.querySelectorAll('.live-item').forEach(a => filas.push([a.querySelector('.n')?.textContent, a.querySelector('.m')?.textContent, a.querySelector('.t')?.textContent]));
+    }
+  });
+  return filas;
+}
+function hojaExcel(titulo, filas) {
+  const enc = [['GalarRadar · ' + titulo], ['Periodo: ' + textoPeriodo() + ' · generado ' + new Date().toLocaleString('es-EC')], [textoFiltros()], []];
+  const aoa = enc.concat(filas).map(f => f.map(c => c && typeof c === 'object' ? c.v : c));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  filas.forEach((f, r) => f.forEach((c, k) => { if (c && typeof c === 'object' && c.z) { const ref = XLSX.utils.encode_cell({r: r + enc.length, c: k}); if (ws[ref]) ws[ref].z = c.z; } }));
+  const ancho = []; aoa.slice(enc.length).forEach(f => f.forEach((c, k) => { ancho[k] = Math.min(60, Math.max(ancho[k] || 8, String(c ?? '').length + 2)); }));
+  ws['!cols'] = ancho.map(w => ({wch: w}));
+  return ws;
+}
+const nombreSheet = (t, usados) => { let b = t.replace(/[\[\]:*?\/\\]/g, '').slice(0, 28) || 'Hoja', n = b, i = 2; while (usados.has(n)) n = b.slice(0, 25) + ' ' + i++; usados.add(n); return n; };
+const excelDeRecuadro = (card, boton) => conBoton(boton, async () => {
+  await cargarXLSX();
+  const titulo = nombreHoja() + ' · ' + tituloDe(card), wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, hojaExcel(titulo, datosRecuadro(card)), nombreSheet(tituloDe(card), new Set()));
+  XLSX.writeFile(wb, nombreArchivo(titulo) + '.xlsx');
+});
+const excelDeHoja = boton => conBoton(boton, async () => {
+  await cargarXLSX();
+  const wb = XLSX.utils.book_new(), usados = new Set();
+  bloquesHoja().forEach(x => {
+    if (x.classList.contains('kpis')) {
+      XLSX.utils.book_append_sheet(wb, hojaExcel(nombreHoja() + ' · Resumen', [['Indicador', 'Valor', 'Detalle'], ...[...x.querySelectorAll('.kpi')].map(k => [k.querySelector('.l')?.textContent, aValor(k.querySelector('.v')?.textContent), k.querySelector('.s')?.textContent])]), nombreSheet('Resumen', usados));
+    } else if (x.tagName !== 'H2') {
+      const f = datosRecuadro(x); if (f.length) XLSX.utils.book_append_sheet(wb, hojaExcel(nombreHoja() + ' · ' + tituloDe(x), f), nombreSheet(tituloDe(x), usados));
+    }
+  });
+  XLSX.writeFile(wb, nombreArchivo(nombreHoja()) + '.xlsx');
+});
+
+/* ======================= Menú "¿PDF o Excel?" ======================= */
+function menuDescarga(boton, opciones) {
+  document.querySelector('.menu-desc')?.remove();
+  const m = document.createElement('div'); m.className = 'menu-desc no-pdf';
+  m.innerHTML = opciones.map(([k, t, d]) => `<button type="button" data-k="${k}"><b>${t}</b><span>${d}</span></button>`).join('');
+  document.body.appendChild(m);
+  const r = boton.getBoundingClientRect(), w = m.offsetWidth;
+  m.style.top = (r.bottom + window.scrollY + 6) + 'px';
+  m.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right + window.scrollX - w)) + 'px';
+  m.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; m.remove(); opciones.find(o => o[0] === b.dataset.k)[3](); });
+  setTimeout(() => document.addEventListener('click', function fuera(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', fuera); } }), 0);
+}
+// botón ⤓ en cada recuadro con título (gráficos y tablas)
+document.querySelectorAll('main section .card').forEach(card => {
+  if (card.classList.contains('kpi')) return;
+  const cab = card.querySelector(':scope > .vh') || card.querySelector(':scope > h2');
+  if (!cab) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-pdf no-pdf'; b.title = 'Descargar este recuadro (PDF o Excel)'; b.textContent = '⤓';
+  b.addEventListener('click', e => { e.stopPropagation(); menuDescarga(b, [
+    ['pdf', 'PDF', 'este gráfico o tabla, listo para compartir', () => pdfDeRecuadro(card, b)],
+    ['xlsx', 'Excel', 'los datos de este recuadro', () => excelDeRecuadro(card, b)]]); });
+  cab.appendChild(b);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pdf-hoja]'); if (!b) return;
+  e.stopPropagation();
+  menuDescarga(b, [
+    ['pdf', 'PDF', 'toda la hoja (' + nombreHoja() + ')', () => pdfDeHoja(b)],
+    ['xlsx', 'Excel', 'todos los datos de la hoja, un recuadro por pestaña', () => excelDeHoja(b)]]);
+});
+
+/* ---------- detalle de una cuenta desde tablas ---------- */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-detalle]');
+  if (a) { e.preventDefault(); abrirDetalle(a.dataset.detalle); return; }
+  const tr = e.target.closest('tr[data-detalle-fila]');
+  if (tr && !e.target.closest('a')) abrirDetalle(tr.dataset.detalleFila);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { cerrarDetalle(); if (SEL) { SEL = null; renderPagina(); } } });
+
+/* ---------- eventos de filtros ---------- */
+const alFiltrar = () => { SEL = null; prepararFiltros(); renderPagina(); };
+['f-desde', 'f-hasta', 'tipo', 'red', 'rol'].forEach(id => $('#' + id).addEventListener('change', alFiltrar));
+$('#buscar').addEventListener('input', () => { SEL = null; renderPagina(); });
+$('#f-cadenas').addEventListener('change', e => {
+  const g = e.target.dataset.grupo;
+  const cs = g ? [...(GRUPOS_CAD[g] || [])] : [e.target.value];     // casilla de grupo = todas sus cadenas
+  cs.forEach(c => e.target.checked ? FILT.cadenas.add(c) : FILT.cadenas.delete(c));
+  alFiltrar(); });
+$('#f-limpiar').addEventListener('click', () => { ['tipo', 'red', 'rol'].forEach(id => $('#' + id).value = ''); fechasPorDefecto(); $('#buscar').value = ''; FILT.cadenas.clear(); FILT.agencias.clear(); FILT.ciudades.clear(); alFiltrar(); });
+
+/* ---------- Listas con casillas (varias ciudades o agencias a la vez) ---------- */
+const MSEL = {agencia: FILT.agencias, ciudad: FILT.ciudades};
+function pintarMulti(id, valores) {
+  const el = $('#' + id), set = MSEL[id], lista = el.querySelector('.msel-list'), arriba = lista.scrollTop;
+  [...set].forEach(v => { if (!valores.includes(v)) set.delete(v); });
+  lista.innerHTML = valores.map(v => `<label><input type="checkbox" value="${esc(v)}"${set.has(v) ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('') || '<span class="hint">Sin opciones con estos filtros</span>';
+  lista.scrollTop = arriba;
+  filtrarMulti(el); textoMulti(id);
+}
+function textoMulti(id) {
+  const el = $('#' + id), set = MSEL[id];
+  el.querySelector('.msel-btn').textContent = !set.size ? el.dataset.todos : set.size === 1 ? [...set][0] : set.size + ' ' + el.dataset.plural;
+  el.classList.toggle('activo', set.size > 0);
+  $('#' + id + '-n').textContent = set.size ? '(' + set.size + ')' : '';
+}
+function filtrarMulti(el) {
+  const q = norm(el.querySelector('.msel-q').value.trim());
+  el.querySelectorAll('.msel-list label').forEach(l => l.hidden = !!q && !norm(l.textContent).includes(q));
+}
+document.querySelectorAll('.msel').forEach(el => {
+  const id = el.id, set = MSEL[id], panel = el.querySelector('.msel-panel');
+  el.querySelector('.msel-btn').addEventListener('click', () => {
+    const abrir = panel.hidden;
+    document.querySelectorAll('.msel-panel').forEach(p => p.hidden = true);
+    panel.hidden = !abrir; if (abrir) el.querySelector('.msel-q').focus();
+  });
+  el.querySelector('.msel-q').addEventListener('input', () => filtrarMulti(el));
+  el.querySelector('.msel-list').addEventListener('change', e => { const v = e.target.value; e.target.checked ? set.add(v) : set.delete(v); alFiltrar(); });
+  el.querySelector('.msel-acc').addEventListener('click', e => {
+    const b = e.target.closest('[data-macc]'); if (!b) return;
+    if (b.dataset.macc === 'ninguna') set.clear();
+    else el.querySelectorAll('.msel-list label:not([hidden]) input').forEach(i => set.add(i.value));   // las visibles (respeta la búsqueda)
+    alFiltrar();
+  });
+});
+document.addEventListener('click', e => { if (!e.target.closest('.msel')) document.querySelectorAll('.msel-panel').forEach(p => p.hidden = true); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.msel-panel').forEach(p => p.hidden = true); });
+['gL-met', 'gL2-met', 'gC-met', 'gC-gran', 'gC2-met', 'gC2-gran', 't5-met', 'bT-met', 'bP-met', 'bC-met', 'geoL-met', 'geoC-met'].forEach(id => $('#' + id).addEventListener('change', renderPagina));
+function fechasPorDefecto() { const hoy = new Date(); $('#f-hasta').value = diaKey(hoy); $('#f-desde').value = diaKey(new Date(hoy.getTime() - 6 * 86400000)); }
+$('#btn-filtros').addEventListener('click', () => $('#side').classList.toggle('abierto'));
+document.addEventListener('click', e => { if ($('#side').classList.contains('abierto') && !e.target.closest('#side,#btn-filtros')) $('#side').classList.remove('abierto'); });
+$('#exportar').addEventListener('click', exportarCSV);
+
+function exportarCSV() {
+  const enc = ['Usuario', 'Nombre', 'Agencia', 'Inicio', 'Fin', 'Duracion_min', 'Vistas', 'Pico', 'Promedio_viendo', 'Estado', 'Titulo'];
+  const f = ms => ms ? new Date(ms).toLocaleString('es-EC') : '';
+  const rows = ULTIMOS.map(l => [l.usuario, l.nombre, l.agencia, f(l.inicio), f(l.fin), Math.round(l.d), l.vistas ?? '', l.pico ?? '', l.promedio ?? '', l.estado, l.titulo]);
+  const csv = [enc, ...rows].map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = 'lives_tiktok.csv'; a.click();
+}
+
+/* Detalle por vendedor */
+let DETALLE = null;
+function abrirDetalle(usuario) {
+  DETALLE = usuario;
+  const v = RAW.vendedores.find(x => x.usuario === usuario) || {usuario, handle: usuario.replace(/^ig:/, ''), nombre: '@' + usuario.replace(/^ig:/, ''), agencia: '', plataforma: usuario.startsWith('ig:') ? 'instagram' : 'tiktok'};
+  const ahora = Date.now(), {dias, desde, hasta} = periodo();
+  const dur = l => l.estado === 'EN VIVO' ? Math.max(1, (ahora - l.inicio) / 60000) : (l.min || (l.fin ? (l.fin - l.inicio) / 60000 : 0));
+  const ls = RAW.lives.filter(l => l.usuario === usuario && l.inicio >= desde && l.inicio <= hasta).map(l => ({...l, d: dur(l)})).sort((a, b) => b.inicio - a.inicio);
+  const tot = ls.reduce((s, l) => s + l.d, 0);
+  const largo = ls.reduce((m, l) => Math.max(m, l.d), 0);
+  const lv = ls.filter(l => l.vistas != null), vis = lv.reduce((s, l) => s + l.vistas, 0);
+  const pico = ls.reduce((m, l) => Math.max(m, l.pico || 0), 0);
+  const diasConLive = new Set(ls.map(l => diaKey(new Date(l.inicio)))).size;
+  const per = textoPeriodo();
+  $('#d-titulo').innerHTML = esc(v.nombre) + (ls.some(l => l.estado === 'EN VIVO') ? ' <span class="pill live">EN VIVO</span>' : '');
+  $('#d-sub').innerHTML = `<a class="u" href="${urlPerfil(v)}" target="_blank" rel="noopener">${esc(hdl(v))}</a>${redBadge(v)}${pillRol(v)} · ${esc(v.cadena || '')} · ${esc(v.agencia || '')} · ${esc(per)}`;
+  $('#d-kpis').innerHTML = [
+    ['Lives', ls.length], ['Tiempo total', fmtDur(tot)], ['Promedio por live', ls.length ? fmtDur(tot / ls.length) : '—'],
+    ['Live más largo', ls.length ? fmtDur(largo) : '—'], ['Vistas totales', lv.length ? fmtN(vis) : '—'],
+    ['Vistas por live', lv.length ? fmtN(vis / lv.length) : '—'], ['Pico de espectadores', pico ? fmtN(pico) : '—'], ['Días con live', diasConLive + ' de ' + dias]
+  ].map(([k, val]) => `<div><span>${k}</span><b>${val}</b></div>`).join('');
+  const hora = ms => new Date(ms).toLocaleTimeString('es-EC', {hour: '2-digit', minute: '2-digit'});
+  const fecha = ms => new Date(ms).toLocaleDateString('es-EC', {weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'});
+  $('#d-tabla').innerHTML = ls.map(l => {
+    const ini = new Date(l.inicio), m0 = ini.getHours() * 60 + ini.getMinutes();
+    const izq = m0 / 1440 * 100, ancho = Math.min(100 - izq, l.d / 1440 * 100);
+    const fin = l.estado === 'EN VIVO' ? null : (l.fin || l.inicio + l.d * 60000);
+    const otroDia = fin && new Date(fin).toDateString() !== ini.toDateString();
+    return `<tr>
+      <td>${fecha(l.inicio)}</td>
+      <td><b>${hora(l.inicio)}</b></td>
+      <td>${fin ? '<b>' + hora(fin) + '</b>' + (otroDia ? ' <span class="hint">(+1 día)</span>' : '') : '<span class="pill live">EN VIVO</span>'}</td>
+      <td class="num"><b>${fmtDur(l.d)}</b></td>
+      <td class="num"><b>${fmtN(l.vistas)}</b></td>
+      <td class="num">${fmtN(l.pico)}</td>
+      <td class="num">${fmtN(l.promedio)}</td>
+      <td><div class="tl" title="${hora(l.inicio)} – ${fin ? hora(fin) : 'ahora'}"><i style="left:${izq.toFixed(2)}%;width:${ancho.toFixed(2)}%"></i></div></td>
+      <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(l.titulo || '')}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="empty">No hizo lives en este periodo. Cambia el periodo arriba para ver más.</td></tr>';
+  $('#detalle').classList.add('open');
+}
+function cerrarDetalle() { $('#detalle').classList.remove('open'); DETALLE = null; }
+
+/* Panel de vendedores */
+function tipoPanel() { return document.querySelector('input[name=ptipo]:checked').value; }
+const redPanel = () => document.querySelector('input[name=pred]:checked').value;
+const rolPanel = () => document.querySelector('input[name=prol]:checked').value;
+document.querySelectorAll('input[name=pred],input[name=prol]').forEach(r => r.addEventListener('change', actualizarInfo));
+function ayudaPanel() {
+  const comp = tipoPanel() === 'competencia';
+  $('#p-ayuda').innerHTML = comp
+    ? 'Pega una cuenta por línea: <b>usuario y empresa</b> (ej. <code>"@asesora.x" "JETOUR GUAYAQUIL"</code>). Se agrupan solas por empresa: Jetour, Chery, Changan, Autolasa, GAC, BYD, Kia, Almacenes España, Al Precio, Point, Bodega del Ahorro, Casa Hogar, Más Moto, Sukasa, Todo Hogar… Si la empresa no está en la lista, GalarRadar separa la cadena de la ubicación (ej. <code>POINT MALL DEL NORTE</code> → cadena Point). Sirve con comillas, comas, @usuario, el link del perfil o columnas de Excel.'
+    : 'Elige arriba la red (TikTok o Instagram; un link de instagram.com se detecta solo) y si son vendedores o cuentas oficiales. Pega uno por línea: <b>usuario y agencia</b> (el nombre del vendedor es opcional, al final). La cadena se toma del inicio de la agencia: <b>CRECOS, ORVE HOGAR, JAPON, MOTOZONE, PAGAMENOS o SAMSUNG</b>. Para <b>independientes</b> escribe solo <code>INDEPENDIENTE</code> (no llevan agencia). Si la agencia es de un competidor conocido (ej. ARTEFACTA…), la cuenta se marca sola como competencia.';
+  $('#nuevos').placeholder = comp
+    ? '"@comandato.ofertas" "COMANDATO"\n@artefacta.ec, ARTEFACTA\nhttps://www.tiktok.com/@marcimex.ec, MARCIMEX'
+    : '"@pepito" "GALARMOBIL LA AURORA"\n@andrea.ventas, GALARMOBIL AMERICAS, Andrea Mora\nhttps://www.tiktok.com/@dani.autos, GALARMOBIL SUR';
+  actualizarInfo();
+}
+document.querySelectorAll('input[name=ptipo]').forEach(r => r.addEventListener('change', ayudaPanel));
+const ENC_URL = 'https://cdizquierdoc-hub.github.io/galarradar/encuesta/';
+$('#enc-link').value = ENC_URL; $('#enc-abrir').href = ENC_URL;
+$('#enc-copiar').addEventListener('click', () => { navigator.clipboard?.writeText(ENC_URL).then(() => $('#enc-copiar').textContent = '¡Copiado!', () => $('#enc-link').select()); });
+async function resumenEncuesta() {
+  if (SHA) $('#enc-excel').href = urlDatos(SHA, 'encuesta/Encuesta_TikTok_Galarmobil.xlsx');   // versión más reciente, sin caché
+  try {
+    const r = await fetch(urlDatos(SHA, 'encuesta/resumen.json'), {cache: 'no-store'}); if (!r.ok) throw 0;
+    const x = await r.json();
+    $('#enc-resumen').textContent = x.respuestas + ' respuestas · ' + x.vendedores + ' cuentas de vendedores · ' + x.competencia + ' cuentas de competencia · ' +
+      x.agencias_con_respuesta + ' de ' + x.agencias_total + ' agencias respondieron · actualizado ' + fmtF(x.actualizado);
+  } catch (e) { $('#enc-resumen').textContent = 'Aún no hay respuestas. El Excel se actualiza 1–2 minutos después de cada respuesta.'; }
+}
+function abrirPanel(tipo) { resumenEncuesta(); if (typeof tipo === 'string') document.querySelector(`input[name=ptipo][value=${tipo}]`).checked = true; ayudaPanel(); $('#modal').classList.add('open'); renderPanel(); setTimeout(() => $('#nuevos').focus(), 50); }
+function cerrarPanel() { $('#modal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarPanel(); });
+
+function limpiarUsuario(t) {
+  let u = String(t || '').trim();
+  const m = u.match(/tiktok\.com\/@([^/?#\s]+)/i) || u.match(/instagram\.com\/([^/?#\s]+)/i); if (m) u = m[1];
+  return u.replace(/^(ig|instagram|tt|tiktok):/i, '').replace(/^@/, '').replace(/\s+/g, '').toLowerCase();
+}
+// "@pepito" "JAPON PARQUE CALIFORNIA" · @pepito, JAPON PARQUE CALIFORNIA · @pepito JAPON PARQUE CALIFORNIA · columnas de Excel
+function partir(l) {
+  l = l.trim();
+  let p;
+  if (l.includes('"')) {
+    p = [...l.matchAll(/"([^"]*)"|([^"\t,;]+)/g)].map(m => (m[1] ?? m[2]).trim()).filter(Boolean);
+  } else if (/[\t;,]/.test(l)) {
+    p = l.split(l.includes('\t') ? '\t' : l.includes(';') ? ';' : ',').map(x => x.trim());
+  } else {
+    p = l.split(/\s+/);
+    p = [p[0], p.slice(1).join(' ')];
+  }
+  return p;
+}
+function leerNuevos() {
+  const existentes = new Set((RAW?.vendedores || []).map(v => v.usuario));
+  const red0 = redPanel(), rol = rolPanel();
+  const vistos = new Set(), filas = [], repetidos = [];
+  $('#nuevos').value.split(/\r?\n/).forEach(l => {
+    if (!l.trim()) return;
+    const p = partir(l);
+    const u = limpiarUsuario(p[0]);
+    const red = /instagram\.com/i.test(p[0]) ? 'instagram' : /tiktok\.com/i.test(p[0]) ? 'tiktok' : red0;
+    const clave = (red === 'instagram' ? 'ig:' : '') + u;
+    if (!u || ['usuario', 'user', 'username'].includes(u) || vistos.has(clave)) return;
+    vistos.add(clave);
+    if (existentes.has(clave)) repetidos.push(u);
+    filas.push([u, (p[1] || '').replace(/\\s+/g, ' ').trim().toUpperCase(), (p[2] || '').trim(), 'SI', tipoPanel(), rol, red]);
+  });
+  return {filas, repetidos};
+}
+function csvCelda(c) { c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }
+function actualizarInfo() {
+  const {filas, repetidos} = leerNuevos();
+  const ig = filas.filter(f => f[6] === 'instagram').length;
+  $('#nuevos-info').innerHTML = filas.length + ' cuenta' + (filas.length === 1 ? '' : 's') + (tipoPanel() === 'competencia' ? ' de competencia' : ' de Galarmobil') + ' lista' + (filas.length === 1 ? '' : 's') +
+    (filas.length ? ' (' + (filas.length - ig) + ' TikTok, ' + ig + ' Instagram)' : '') +
+    (repetidos.length ? ' · <span class="err">' + repetidos.length + ' ya existe' + (repetidos.length === 1 ? '' : 'n') + ' (se actualizarán)</span>' : '');
+}
+function guardarNuevos() {
+  const {filas} = leerNuevos();
+  if (!filas.length) { $('#nuevos').focus(); return; }
+  const csv = 'usuario,agencia,nombre,activo,tipo,rol,plataforma\n' + filas.map(f => f.map(csvCelda).join(',')).join('\n') + '\n';
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const nombre = (tipoPanel() === 'competencia' ? 'competencia-' : 'lote-') + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.csv';
+  const url = GH + '/new/main/vendedores?filename=' + encodeURIComponent(nombre) + '&value=' + encodeURIComponent(csv);
+  if (url.length < 7500) { window.open(url, '_blank', 'noopener'); return; }
+  // lista muy larga: se descarga el archivo y se abre la página para subirlo
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = nombre; a.click();
+  alert('La lista es larga: se descargó "' + nombre + '". En la página que se abre, arrástralo y pulsa Commit changes.');
+  window.open(GH + '/upload/main/vendedores', '_blank', 'noopener');
+}
+function renderPanel() {
+  const est = Object.fromEntries((RAW?.estado || []).map(e => [e.usuario, e]));
+  const vs = [...(RAW?.vendedores || [])].sort((a, b) => (a.tipo || '').localeCompare(b.tipo || '') * -1 || a.agencia.localeCompare(b.agencia) || a.nombre.localeCompare(b.nombre));
+  $('#vcount').textContent = vs.length ? '(' + vs.filter(v => v.activo !== false).length + ' activos de ' + vs.length + ')' : '';
+  $('#vtabla').innerHTML = vs.map(v => {
+    const e = est[v.usuario];
+    const st = v.activo === false ? '<span class="hint">desactivado</span>'
+      : !e ? '<span class="hint">pendiente</span>'
+      : e.error ? '<span class="err" title="' + esc(e.error) + '">⚠ no se pudo revisar</span>'
+      : e.enVivo ? '<span class="pill live">EN VIVO</span>' : '<span class="ok">✓ ok</span>';
+    return `<tr class="click" data-u="${esc(v.usuario)}"><td>${cuentaHtml(v, false)}</td><td>${v.tipo === 'competencia' ? '<span class="pill them">competencia</span>' : '<span class="pill us">nuestro</span>'}</td><td>${esc(v.agencia || '—')}</td><td>${st}</td>
+      <td>${v.archivo === 'encuesta' ? '<a class="u" href="#encuesta" onclick="cerrarPanel()">de la encuesta</a>' : v.archivo ? `<a class="u" href="${GH}/edit/main/vendedores/${encodeURIComponent(v.archivo)}" target="_blank" rel="noopener">editar</a>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="empty">Aún no hay cuentas.</td></tr>';
+}
+$('#gestionar').addEventListener('click', abrirPanel);
+$('#nuevos').addEventListener('input', actualizarInfo);
+$('#guardar').addEventListener('click', guardarNuevos);
+
+/* Datos ficticios para la vista previa (?demo) */
+function demoEnc() {
+  const cresa = [['María León', 'Crecos', 'CRECOS MALL DEL SOL', 'mafer.hogar', true, 1830, 'Sí, seguido', '', false, 2], ['José Castro', 'Motozone', 'MOTOZONE MILAGRO', 'jose.motos', true, 940, 'A veces', 'jose.ig', false, 1],
+    ['Kevin R.', 'Crecos', 'CRECOS MACHALA', 'kevinasesor', true, 610, 'Sí, seguido', '', true, 1], ['Pedro M.', 'Independientes', '(sin agencia)', 'pedro.vende', true, 220, 'No', '', false, 1], ['Ana T.', 'Japón', 'JAPON CUENCA', 'ana.tiendaa', false, null, 'A veces', '', false, 1]]
+    .map(([nombre, cadena, agencia, tiktok, existe, seguidores, lives, instagram, ya, veces], i) => ({fecha: '2026-10-26 1' + (6 + i % 3) + ':0' + i, nombre, cadena, agencia, tiktok, existe, seguidores, lives, instagram, ya_en_sapo: ya, veces, ids: ['x' + i]}));
+  const competencia = [['vende.artefacta', 'Artefacta', 'Lives', 3], ['comandato.gye', 'Comandato', 'Ambos', 2], ['jaher.sto', 'Jaher', 'Videos', 1]]
+    .map(([tiktok, empresa, contenido, veces]) => ({tiktok, empresa, contenido, existe: true, seguidores: 4000 * veces, veces, por: ['María León', 'José Castro', 'Kevin R.'].slice(0, veces), agencias: ['CRECOS MALL DEL SOL', 'MOTOZONE MILAGRO'], ya_en_sapo: false}));
+  const avance = ['CRECOS MALL DEL SOL', 'MOTOZONE MILAGRO', 'CRECOS MACHALA', 'JAPON CUENCA', 'ORVE PORTETE', 'PAGA MENOS DAULE', 'SAMSUNG CITY MALL'].map((a, i) => ({cadena: cadenaDe(a), agencia: a, n: i < 4 ? 1 : 0}));
+  avance.push({cadena: 'Independientes', agencia: 'INDEPENDIENTES (sin agencia)', n: 1});
+  return {resumen: {respuestas: 6, vendedores: 5, competencia: 3, agencias_con_respuesta: 4, agencias_total: 191, multinivel: 1, agregadas_a_sapo: 6, actualizado: Date.now()}, cresa, competencia, avance};
+}
+function demoSocial(vendedores) {
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const ahora = Date.now(), cuentas = {}, posts = {};
+  vendedores.forEach((v, i) => {
+    const seg = Math.round(300 + rnd() * (v.tipo === 'competencia' ? 40000 : 9000)), hist = [];
+    for (let d = 60; d >= 0; d--) hist.push({d: diaKey(new Date(ahora - d * 86400000)), seguidores: Math.round(seg * (1 - d * 0.002 * rnd())), likes: 0, videos: 0});
+    cuentas[v.usuario] = {seguidores: seg, siguiendo: 100, likesTotales: seg * 3, videos: 40, historial: hist, error: ''};
+    const ritmo = 0.2 + rnd() * 0.8;
+    for (let d = 60; d >= 0; d--) if (rnd() < ritmo * 0.6) {
+      const t = new Date(ahora - d * 86400000); t.setHours(rnd() < .6 ? 18 + Math.floor(rnd() * 4) : 9 + Math.floor(rnd() * 8), Math.floor(rnd() * 60));
+      const vis = Math.round(200 + rnd() * rnd() * 15000);
+      posts['7' + i + d + Math.floor(rnd() * 1e6)] = {usuario: v.usuario, creado: t.getTime(), desc: ['Ofertas de la semana 🔥', 'Moto lista para entregar 🏍️', 'Refri a crédito, pregunta por inbox', 'Tour por la tienda', 'Cliente feliz con su compra'][Math.floor(rnd() * 5)],
+        vistas: vis, likes: Math.round(vis * (0.02 + rnd() * 0.06)), comentarios: Math.round(vis * rnd() * 0.006), compartidos: Math.round(vis * rnd() * 0.004), guardados: Math.round(vis * rnd() * 0.005)};
+    }
+  });
+  return {generado: ahora, cuentas, posts};
+}
+
+function demo() {
+  const nombres = [['andrea.ventas','Andrea Mora','JAPON PARQUE CALIFORNIA'],['carlos.crecos','Carlos Vera','CRECOS MALL DEL SOL'],['dani.tecno','Daniela Ruiz','ORVE HOGAR QUITO NORTE'],['jose.motos','José Castro','MOTOZONE MANTA'],['mafer.hogar','María Fernanda León','CRECOS CUENCA'],['luisvende','Luis Paredes','JAPON PARQUE CALIFORNIA'],['kathy.ofertas','Katherine Solís','ORVE HOGAR QUITO NORTE'],['bryan.ec','Bryan Zambrano','CRECOS MALL DEL SOL'],['vale.promos','Valeria Cedeño','PAGAMENOS DURAN'],['jorge.ofertas','Jorge Alvarado','CRECOS CUENCA'],['nati.vende','Natalia Ponce','JAPON PARQUE CALIFORNIA'],['pablo.hogar','Pablo Intriago','ORVE HOGAR QUITO NORTE']];
+  const vendedores = nombres.map(([usuario, nombre, agencia]) => ({usuario, nombre, agencia, cadena: cadenaDe(agencia), tipo: 'propio', activo: true}));
+  vendedores.forEach(v => { v.handle = v.usuario; v.plataforma = 'tiktok'; v.rol = 'vendedor'; });
+  [['crecos.ec','CRECOS','tiktok'],['ig:crecosec','CRECOS','instagram'],['ig:almacenesjapon','JAPON','instagram'],['ig:artefactaec','ARTEFACTA','instagram']]
+    .forEach(([usuario, ag, red]) => vendedores.push({usuario, handle: usuario.replace(/^ig:/, ''), nombre: '@' + usuario.replace(/^ig:/, ''), agencia: ag, cadena: ag === 'ARTEFACTA' ? 'Artefacta' : cadenaDe(ag),
+      tipo: ag === 'ARTEFACTA' ? 'competencia' : 'propio', rol: 'oficial', plataforma: red, activo: true}));
+  [['comandato.ofertas','COMANDATO'],['comandato.gye','COMANDATO'],['artefacta.ec','ARTEFACTA'],['artefacta.quito','ARTEFACTA'],['marcimex.ec','MARCIMEX'],['lagangaec','LA GANGA']]
+    .forEach(([usuario, emp]) => vendedores.push({usuario, handle: usuario, plataforma: 'tiktok', rol: 'vendedor', nombre: '@' + usuario, agencia: emp, cadena: emp.charAt(0) + emp.slice(1).toLowerCase(), tipo: 'competencia', activo: true}));
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const lives = []; const ahora = Date.now();
+  vendedores.forEach((v, i) => {
+    const freq = [0.9, 0.7, 0.6, 0.4, 0.8, 0.2, 0.5, 0.3, 0.65, 0.05, 0.75, 0.45, 0.3, 0.2, 0.1, 0.25, 0.95, 0.7, 0.85, 0.5, 0.6, 0.3][i];
+    for (let d = 60; d >= 1; d--) {
+      if (rnd() > freq) continue;
+      const dia = new Date(ahora - d * 86400000);
+      dia.setHours(rnd() < 0.7 ? 18 + Math.floor(rnd() * 4) : 10 + Math.floor(rnd() * 6), Math.floor(rnd() * 60), 0, 0);
+      const min = Math.round(15 + rnd() * 100), pico = Math.round(8 + rnd() * 120);
+      lives.push({usuario: v.usuario, nombre: v.nombre, agencia: v.agencia, inicio: dia.getTime(), fin: dia.getTime() + min * 60000, min, vistas: Math.round(pico * (3 + min / 12)), pico, promedio: Math.round(pico * .6), titulo: ['Ofertas del día 🔥', 'Liquidación de electrodomésticos', 'Motos a crédito', 'Pregúntame lo que quieras', 'Promo fin de semana'][Math.floor(rnd() * 5)], estado: 'FINALIZADO'});
+    }
+  });
+  [[0, 42], [4, 17], [10, 65]].forEach(([i, m]) => {
+    const v = vendedores[i];
+    lives.push({usuario: v.usuario, nombre: v.nombre, agencia: v.agencia, inicio: ahora - m * 60000, fin: null, min: null, vistas: 40 + m * 4, pico: 30 + m, promedio: 20, actual: 18 + m % 20, titulo: 'Ofertas en vivo 🔴', estado: 'EN VIVO'});
+  });
+  return {generado: ahora, intervalo: 5, vendedores, lives, estado: vendedores.map(v => ({usuario: v.usuario, ultimaRev: ahora - 2 * 60000}))};
+}
+
+pagina();
+cargar();
+setInterval(cargar, 70 * 1000);
+</script>
+</body>
+</html>
